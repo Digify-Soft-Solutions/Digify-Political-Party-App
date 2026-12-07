@@ -27,15 +27,16 @@ class DemoData {
 
   static const List<HeroBannerDemo> heroBanners = [
     HeroBannerDemo(
-      tag: BiText('राष्ट्र प्रथम • जनहित सर्वोपरि', 'NATION FIRST • PUBLIC WELFARE'),
+      tag: BiText('आधिकारिक राष्ट्रीय पोर्टल', 'OFFICIAL NATIONAL PORTAL'),
       title: BiText(
-        'राष्ट्रीय परिवर्तन पार्टी\n(अखंड भारत)',
-        'Rashtriya Parivartan Party\n(Akhand Bharat)',
+        'राष्ट्रीय परिवर्तन पार्टी (अखंड भारत)',
+        'Rashtriya Parivartan Party (Akhand Bharat)',
       ),
       subtitle: BiText(
-        'सुशासन, पारदर्शिता और जन-सहभागिता का नया संकल्प',
-        'A pledge for good governance, transparency & public participation',
+        'राष्ट्रीय अध्यक्ष श्री अनेंद्र कुमार सिंह के नेतृत्व में',
+        'Led by National President Shri Anendra Kumar Singh',
       ),
+      imageAsset: 'assets/images/president_banner.jpg',
     ),
     HeroBannerDemo(
       tag: BiText('सदस्यता अभियान 2026', 'MEMBERSHIP DRIVE 2026'),
@@ -49,26 +50,27 @@ class DemoData {
       ),
     ),
     HeroBannerDemo(
-      tag: BiText('बूथ सशक्तिकरण', 'BOOTH EMPOWERMENT'),
+      tag: BiText('राष्ट्र हित • जन हित', 'RASHTRA HIT • JAN HIT'),
       title: BiText(
-        'राष्ट्रीय से बूथ स्तर तक\nसुदृढ़ संगठनात्मक ढाँचा',
-        'Structured Leadership\nfrom National to Booth Level',
+        'सामाजिक न्याय एवं\nसमृद्ध भारत का संकल्प',
+        'Samajik Nyay &\nSamriddh Bharat Pledge',
       ),
       subtitle: BiText(
-        '12 प्रमुख विभाग, मोर्चे और पारदर्शी कार्यप्रणाली',
-        '12 Core Departments, Wings & Transparent Governance',
+        'राष्ट्रीय से बूथ स्तर तक 5-स्तरीय संगठनात्मक ढाँचा',
+        '5-Tier Structured Leadership from National to Booth Level',
       ),
     ),
   ];
 
   static const List<SpotlightCardDemo> spotlights = [
     SpotlightCardDemo(
-      badge: BiText('विज़न 2026', 'VISION 2026'),
-      title: BiText('युवा, किसान एवं महिला सशक्तिकरण', 'Youth, Farmers & Women Empowerment'),
+      badge: BiText('राष्ट्रीय अध्यक्ष', 'NATIONAL PRESIDENT'),
+      title: BiText('श्री अनेंद्र कुमार सिंह', 'Shri Anendra Kumar Singh'),
       cta: BiText('और पढ़ें', 'READ MORE'),
+      imageAsset: 'assets/images/president_portrait.jpg',
     ),
     SpotlightCardDemo(
-      badge: BiText('संविधान', 'CONSTITUTION'),
+      badge: BiText('संविधान एवं विज़न', 'CONSTITUTION & VISION'),
       title: BiText('पार्टी संविधान एवं संगठनात्मक नियम', 'Party Constitution & Governance Rules'),
       cta: BiText('दस्तावेज़ देखें', 'VIEW DOCUMENT'),
     ),
@@ -524,11 +526,13 @@ class HeroBannerDemo {
     required this.tag,
     required this.title,
     required this.subtitle,
+    this.imageAsset,
   });
 
   final BiText tag;
   final BiText title;
   final BiText subtitle;
+  final String? imageAsset;
 }
 
 class SpotlightCardDemo {
@@ -536,11 +540,13 @@ class SpotlightCardDemo {
     required this.badge,
     required this.title,
     required this.cta,
+    this.imageAsset,
   });
 
   final BiText badge;
   final BiText title;
   final BiText cta;
+  final String? imageAsset;
 }
 
 class VideoItemDemo {

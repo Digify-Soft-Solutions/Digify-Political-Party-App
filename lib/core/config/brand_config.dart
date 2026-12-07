@@ -12,7 +12,17 @@ class BrandConfig {
   static const String partyShortEn = 'Rashtriya Parivartan Party';
   static const String mottoHi = 'राष्ट्र प्रथम, जनहित सर्वोपरि';
   static const String mottoEn = 'Nation First, Public Welfare Supreme';
+  static const String pillarsHi =
+      'राष्ट्र हित | जन हित | सामाजिक न्याय | समृद्ध भारत';
+  static const String pillarsEn =
+      'Rashtra Hit | Jan Hit | Samajik Nyay | Samriddh Bharat';
+  static const String nationalPresidentHi = 'श्री अनेंद्र कुमार सिंह';
+  static const String nationalPresidentEn = 'Shri Anendra Kumar Singh';
   static const String logoAssetPath = 'assets/images/rpp_emblem.png';
+  static const String presidentBannerAsset =
+      'assets/images/president_banner.jpg';
+  static const String presidentPortraitAsset =
+      'assets/images/president_portrait.jpg';
 
   // Extracted from official rose emblem
   static const Color primaryGreen = Color(0xFF006400);

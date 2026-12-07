@@ -109,7 +109,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                         child: Column(
                           children: [
                             SizedBox(
-                              height: 230,
+                              height: 236,
                               child: PageView.builder(
                                 controller: _heroCtrl,
                                 itemCount: DemoData.heroBanners.length,
@@ -124,7 +124,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                       14,
                                       8,
                                     ),
-                                    padding: const EdgeInsets.all(16),
+                                    clipBehavior: Clip.antiAlias,
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF0B2912),
                                       borderRadius: BorderRadius.circular(
@@ -136,70 +136,119 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                         ),
                                       ),
                                     ),
-                                    child: Row(
+                                    child: Stack(
+                                      fit: StackFit.expand,
                                       children: [
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 8,
-                                                  vertical: 3,
+                                        if (slide.imageAsset != null)
+                                          Image.asset(
+                                            slide.imageAsset!,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [
+                                                Colors.black.withValues(
+                                                  alpha: slide.imageAsset !=
+                                                          null
+                                                      ? 0.25
+                                                      : 0.0,
                                                 ),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.accent,
-                                                  borderRadius:
-                                                      BorderRadius.circular(4),
+                                                Colors.black.withValues(
+                                                  alpha: slide.imageAsset !=
+                                                          null
+                                                      ? 0.82
+                                                      : 0.25,
                                                 ),
-                                                child: Text(
-                                                  slide.tag.resolve(context),
-                                                  style: const TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: Colors.white,
-                                                    letterSpacing: 0.4,
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(height: 10),
-                                              Text(
-                                                slide.title.resolve(context),
-                                                maxLines: 3,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontSize: 18,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: Colors.white,
-                                                  height: 1.25,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 6),
-                                              Text(
-                                                slide.subtitle.resolve(context),
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.white70,
-                                                  height: 1.35,
-                                                ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                        const SizedBox(width: 12),
-                                        Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: const BoxDecoration(
-                                            color: Colors.white,
-                                            shape: BoxShape.circle,
+                                        Padding(
+                                          padding: const EdgeInsets.all(16),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.end,
+                                                  children: [
+                                                    Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 3,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        color: AppColors.accent,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(4),
+                                                      ),
+                                                      child: Text(
+                                                        slide.tag
+                                                            .resolve(context),
+                                                        style: const TextStyle(
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          color: Colors.white,
+                                                          letterSpacing: 0.4,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    Text(
+                                                      slide.title
+                                                          .resolve(context),
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontSize: 17.5,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: Colors.white,
+                                                        height: 1.25,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Text(
+                                                      slide.subtitle
+                                                          .resolve(context),
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.white70,
+                                                        height: 1.3,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              if (slide.imageAsset == null) ...[
+                                                const SizedBox(width: 12),
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.all(4),
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    color: Colors.white,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  child: const EmblemLogo(
+                                                    size: 68,
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
                                           ),
-                                          child: const EmblemLogo(size: 72),
                                         ),
                                       ],
                                     ),
@@ -294,7 +343,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                         child: Column(
                           children: [
                             SizedBox(
-                              height: 155,
+                              height: 168,
                               child: PageView.builder(
                                 controller: _spotlightCtrl,
                                 itemCount: DemoData.spotlights.length,
@@ -382,7 +431,20 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                           ),
                                         ),
                                         const SizedBox(width: 10),
-                                        const EmblemLogo(size: 56),
+                                        if (item.imageAsset != null)
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              AppRadius.md,
+                                            ),
+                                            child: Image.asset(
+                                              item.imageAsset!,
+                                              width: 82,
+                                              height: 104,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          )
+                                        else
+                                          const EmblemLogo(size: 56),
                                       ],
                                     ),
                                   );

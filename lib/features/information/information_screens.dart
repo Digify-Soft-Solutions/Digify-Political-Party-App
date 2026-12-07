@@ -450,6 +450,58 @@ class LeadershipInfoScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           InstitutionalCard(
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: Image.asset(
+                    BrandConfig.presidentPortraitAsset,
+                    width: 68,
+                    height: 82,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StatusBadge(
+                        label: AppStrings.t(
+                          context,
+                          'राष्ट्रीय अध्यक्ष',
+                          'National President',
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        AppStrings.t(
+                          context,
+                          BrandConfig.nationalPresidentHi,
+                          BrandConfig.nationalPresidentEn,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        AppStrings.t(
+                          context,
+                          BrandConfig.partyNameHi,
+                          BrandConfig.partyNameEn,
+                        ),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          InstitutionalCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: List.generate(roles.length, (i) {
