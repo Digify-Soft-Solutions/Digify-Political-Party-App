@@ -31,17 +31,15 @@ class _MainShellState extends State<MainShell> {
     final pages = [
       HomeDashboardScreen(onSwitchTab: _selectTab, onOpenDrawer: _openDrawer),
       VideoGalleryScreen(onOpenDrawer: _openDrawer),
-      MyRppTabScreen(onOpenDrawer: _openDrawer),
-      LiveEventsScreen(onOpenDrawer: _openDrawer),
       AccountHubScreen(onOpenDrawer: _openDrawer),
+      MyRppTabScreen(onOpenDrawer: _openDrawer),
     ];
 
     final navItems = [
       (Icons.home_outlined, Icons.home_rounded, AppStrings.t(context, 'होम', 'Home')),
-      (Icons.play_circle_outline_rounded, Icons.play_circle_rounded, AppStrings.t(context, 'वीडियो', 'Video')),
-      (Icons.person_pin_outlined, Icons.person_pin_rounded, AppStrings.t(context, 'मेरा RPP', 'My RPP')),
-      (Icons.live_tv_outlined, Icons.live_tv_rounded, AppStrings.t(context, 'लाइव', 'Live')),
-      (Icons.apps_outlined, Icons.apps_rounded, AppStrings.t(context, 'मेनू', 'More')),
+      (Icons.play_circle_outline_rounded, Icons.play_circle_rounded, AppStrings.t(context, 'वीडियो', 'Videos')),
+      (Icons.apps_outlined, Icons.apps_rounded, AppStrings.t(context, 'मेनू', 'Menu')),
+      (Icons.person_add_alt_1_outlined, Icons.person_add_alt_1_rounded, AppStrings.t(context, 'जुड़ें', 'Join')),
     ];
 
     return Scaffold(

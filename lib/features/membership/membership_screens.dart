@@ -37,7 +37,7 @@ class _MyRppTabScreenState extends State<MyRppTabScreen> {
           onPressed: widget.onOpenDrawer,
         ),
         titleSpacing: 0,
-        title: Text(AppStrings.t(context, 'मेरा RPP / सदस्यता', 'My RPP')),
+        title: Text(AppStrings.t(context, 'पार्टी से जुड़ें', 'Join Party')),
         actions: [
           TextButton(
             onPressed: () =>

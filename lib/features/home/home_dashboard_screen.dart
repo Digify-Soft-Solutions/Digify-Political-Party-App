@@ -300,7 +300,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                 'पार्टी से जुड़ें',
                                 'Join Party',
                               ),
-                              onTap: () => widget.onSwitchTab(2),
+                              onTap: () => widget.onSwitchTab(3),
                             ),
                             const SizedBox(width: 10),
                             _OverlappingActionCard(

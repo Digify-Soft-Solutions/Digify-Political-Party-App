@@ -178,7 +178,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     label: AppStrings.t(context, 'पार्टी से जुड़ें', 'Join Party'),
                     onTap: () {
                       Navigator.of(context).pop();
-                      widget.onSelectTab(2);
+                      widget.onSelectTab(3);
                     },
                   ),
                   _DrawerTile(

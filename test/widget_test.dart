@@ -20,7 +20,7 @@ void main() {
 
     expect(find.text('Join Party'), findsOneWidget);
 
-    for (final tabLabel in ['Video', 'My RPP', 'Live', 'More', 'Home']) {
+    for (final tabLabel in ['Videos', 'Menu', 'Join', 'Home']) {
       await tester.tap(find.text(tabLabel).last);
       await tester.pumpAndSettle();
     }
