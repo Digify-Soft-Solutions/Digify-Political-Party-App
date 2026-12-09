@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/animations/gsap_animations.dart';
 import '../../core/config/brand_config.dart';
 import '../../core/data/demo_data.dart';
+import '../../core/data/party_content.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common_widgets.dart';
@@ -129,90 +130,34 @@ class _MyRppTabScreenState extends State<MyRppTabScreen> {
                                   Text(
                                     AppStrings.t(
                                       context,
-                                      'मिस्ड कॉल दें (डेमो)',
-                                      'Give a missed call on (Demo)',
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary,
-                                      borderRadius:
-                                          BorderRadius.circular(AppRadius.sm),
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.phone_callback_outlined,
-                                          color: Colors.white,
-                                          size: 18,
-                                        ),
-                                        SizedBox(width: 8),
-                                        Flexible(
-                                          child: Text(
-                                            BrandConfig.demoMissedCallNumber,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w800,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    AppStrings.t(
-                                      context,
-                                      'और राष्ट्रीय परिवर्तन पार्टी से जुड़ें',
-                                      'and become a part of Rashtriya Parivartan Party',
+                                      'सदस्यता जानकारी एवं पूर्वावलोकन',
+                                      'Membership Information & Preview',
                                     ),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
                                       color: AppColors.primary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    AppStrings.t(
+                                      context,
+                                      'प्राथमिक (₹100/वर्ष) • सक्रिय (₹500/वर्ष) • आजीवन (₹11,000)\nऑनलाइन पंजीकरण व भुगतान अभी सक्रिय नहीं है।',
+                                      'Primary (₹100/yr) • Active (₹500/yr) • Lifetime (₹11,000)\nLive registration & payments are not active in this phase.',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppColors.textPrimary,
+                                      height: 1.4,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(height: 18),
-                            Row(
-                              children: [
-                                const Expanded(child: Divider()),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                  ),
-                                  child: CircleAvatar(
-                                    radius: 14,
-                                    backgroundColor: AppColors.primary,
-                                    child: Text(
-                                      AppStrings.t(context, 'या', 'or'),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const Expanded(child: Divider()),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
                             Text(
                               AppStrings.t(
                                 context,
@@ -582,6 +527,80 @@ class _MemberHubBodyState extends State<_MemberHubBody> {
             ),
           );
         }),
+        const SizedBox(height: 14),
+        SectionHeader(
+          title: AppStrings.t(
+            context,
+            'पात्रता, अधिकार, कर्तव्य एवं शपथ (अनुच्छेद 8–10)',
+            'Eligibility, Rights, Duties & Oath (Art. 8–10)',
+          ),
+        ),
+        const SizedBox(height: 10),
+        InstitutionalCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.t(context, 'पात्रता शर्तें', 'Membership Eligibility'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              ...PartyContent.membershipEligibility.map(
+                (e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('• ${e.resolve(context)}'),
+                ),
+              ),
+              const Divider(height: 18),
+              Text(
+                AppStrings.t(context, 'सदस्यता अधिकार', 'Membership Rights'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              ...PartyContent.membershipRights.map(
+                (e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('• ${e.resolve(context)}'),
+                ),
+              ),
+              const Divider(height: 18),
+              Text(
+                AppStrings.t(context, 'सदस्यता कर्तव्य', 'Membership Duties'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              ...PartyContent.membershipDuties.map(
+                (e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('• ${e.resolve(context)}'),
+                ),
+              ),
+              const Divider(height: 18),
+              Text(
+                AppStrings.t(context, 'सदस्यता शपथ', 'Membership Oath'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                PartyContent.preambleStatusNote.resolve(context),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         const DemoModeBanner(),
       ],
     );

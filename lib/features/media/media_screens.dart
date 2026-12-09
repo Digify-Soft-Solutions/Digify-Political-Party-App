@@ -4,6 +4,8 @@ import '../../core/data/demo_data.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../documents/documents_screens.dart';
+import '../information/information_screens.dart';
 
 /// Tab 2: Video Gallery with Horizontal Category Tabs
 class VideoGalleryScreen extends StatefulWidget {
@@ -106,7 +108,92 @@ class _VideoGalleryScreenState extends State<VideoGalleryScreen> {
         },
         child: const Icon(Icons.search_rounded),
       ),
-      body: ListView(
+      body: items.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: InstitutionalCard(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primarySoft,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.ondemand_video_rounded,
+                          size: 36,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        AppStrings.t(
+                          context,
+                          'अभी कोई सत्यापित वीडियो उपलब्ध नहीं है',
+                          'No verified videos available yet',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        AppStrings.t(
+                          context,
+                          'आधिकारिक वीडियो सामग्री मालिक द्वारा पुष्टि के बाद यहाँ प्रकाशित की जाएगी।',
+                          'Official video resources will appear here once confirmed by the organization.',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 18),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              gsapPageRoute(const OurJourneyScreen()),
+                            ),
+                            icon: const Icon(Icons.timeline_rounded, size: 18),
+                            label: Text(
+                              AppStrings.t(
+                                context,
+                                'हमारी यात्रा',
+                                'Our Journey',
+                              ),
+                            ),
+                          ),
+                          ElevatedButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              gsapPageRoute(const PartyConstitutionScreen()),
+                            ),
+                            icon: const Icon(Icons.gavel_rounded, size: 18),
+                            label: Text(
+                              AppStrings.t(
+                                context,
+                                'संविधान पढ़ें',
+                                'Read Constitution',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          : ListView(
         padding: const EdgeInsets.all(14),
         children: [
           ...items.asMap().entries.map((entry) {

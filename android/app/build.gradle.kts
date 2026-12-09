@@ -30,6 +30,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Speed up wireless debug installs on arm64 devices (e.g. Realme RMX3151)
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

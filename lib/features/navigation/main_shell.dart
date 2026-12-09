@@ -66,14 +66,23 @@ class _MainShellState extends State<MainShell> {
         ),
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.background,
-          border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+          border: const Border(
+            top: BorderSide(color: AppColors.borderLight, width: 0.9),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 14,
+              offset: const Offset(0, -3),
+            ),
+          ],
         ),
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 60,
+            height: 62,
             child: Row(
               children: List.generate(navItems.length, (i) {
                 final item = navItems[i];
@@ -83,21 +92,28 @@ class _MainShellState extends State<MainShell> {
                     onTap: () => _selectTab(i),
                     scaleDown: 0.94,
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
+                          duration: const Duration(milliseconds: 220),
                           curve: kGsapEaseOut,
-                          height: 2.5,
-                          width: active ? 32 : 0,
-                          color: AppColors.primary,
-                        ),
-                        const Spacer(),
-                        Icon(
-                          active ? item.$2 : item.$1,
-                          size: 22,
-                          color: active
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: active ? 16 : 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: active
+                                ? AppColors.primarySoft
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
+                          child: Icon(
+                            active ? item.$2 : item.$1,
+                            size: 22,
+                            color: active
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -105,7 +121,7 @@ class _MainShellState extends State<MainShell> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 11,
                             fontWeight:
                                 active ? FontWeight.w700 : FontWeight.w500,
                             color: active
@@ -113,7 +129,6 @@ class _MainShellState extends State<MainShell> {
                                 : AppColors.textSecondary,
                           ),
                         ),
-                        const Spacer(),
                       ],
                     ),
                   ),

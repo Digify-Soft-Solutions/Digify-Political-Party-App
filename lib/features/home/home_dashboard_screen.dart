@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../../core/animations/gsap_animations.dart';
 import '../../core/config/brand_config.dart';
@@ -26,12 +27,31 @@ class HomeDashboardScreen extends StatefulWidget {
 class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   final PageController _heroCtrl = PageController();
   final PageController _spotlightCtrl = PageController(viewportFraction: 0.9);
+  Timer? _heroTimer;
   int _heroIndex = 0;
   int _spotlightIndex = 0;
   bool _loadingDemo = false;
 
   @override
+  void initState() {
+    super.initState();
+    _heroTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || !_heroCtrl.hasClients || shouldReduceMotion(context)) {
+        return;
+      }
+      if (DemoData.heroBanners.length <= 1) return;
+      final next = (_heroIndex + 1) % DemoData.heroBanners.length;
+      _heroCtrl.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 500),
+        curve: kGsapEaseOut,
+      );
+    });
+  }
+
+  @override
   void dispose() {
+    _heroTimer?.cancel();
     _heroCtrl.dispose();
     _spotlightCtrl.dispose();
     super.dispose();
@@ -106,10 +126,11 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     GsapEntrance(
                       child: Container(
                         color: AppColors.primary,
+                        padding: const EdgeInsets.only(bottom: 22),
                         child: Column(
                           children: [
                             SizedBox(
-                              height: 236,
+                              height: 228,
                               child: PageView.builder(
                                 controller: _heroCtrl,
                                 itemCount: DemoData.heroBanners.length,
@@ -284,55 +305,257 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                       ),
                     ),
 
-                    // 2. Three Overlapping Icon-Badge Quick-Action Cards
+                    // 2. Three Floating Quick-Action Cards
                     GsapEntrance(
                       delay: const Duration(milliseconds: 70),
-                      child: Container(
-                        color: AppColors.background,
-                        padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-                        child: Row(
+                      child: Transform.translate(
+                        offset: const Offset(0, -24),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(
+                            children: [
+                              _OverlappingActionCard(
+                                accentColor: AppColors.primary,
+                                icon: Icons.badge_outlined,
+                                label: AppStrings.t(
+                                  context,
+                                  'पार्टी से जुड़ें',
+                                  'Join Party',
+                                ),
+                                onTap: () => widget.onSwitchTab(3),
+                              ),
+                              const SizedBox(width: 10),
+                              _OverlappingActionCard(
+                                accentColor: BrandConfig.infoBlue,
+                                icon: Icons.workspace_premium_outlined,
+                                label: AppStrings.t(
+                                  context,
+                                  'सदस्यता श्रेणियाँ',
+                                  'Membership Tiers',
+                                ),
+                                onTap: () => Navigator.of(context).push(
+                                  gsapPageRoute(const MembershipHubScreen()),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              _OverlappingActionCard(
+                                accentColor: BrandConfig.volunteerDark,
+                                icon: Icons.gavel_outlined,
+                                label: AppStrings.t(
+                                  context,
+                                  'पार्टी संविधान',
+                                  'Constitution',
+                                ),
+                                onTap: () => Navigator.of(context).push(
+                                  gsapPageRoute(const PartyConstitutionScreen()),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // 2b. National President & Guiding Pillars
+                    GsapEntrance(
+                      delay: const Duration(milliseconds: 105),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                        child: GsapScaleTap(
+                          onTap: () => Navigator.of(context).push(
+                            gsapPageRoute(const LeadershipInfoScreen()),
+                          ),
+                          child: InstitutionalCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(2),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: AppColors.primary
+                                              .withValues(alpha: 0.35),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: ClipOval(
+                                        child: Image.asset(
+                                          BrandConfig.presidentPortraitAsset,
+                                          width: 52,
+                                          height: 52,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          StatusBadge(
+                                            label: AppStrings.t(
+                                              context,
+                                              'संस्थापक एवं राष्ट्रीय अध्यक्ष',
+                                              'Founder & National President',
+                                            ),
+                                            color: AppColors.primary,
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            AppStrings.t(
+                                              context,
+                                              BrandConfig.nationalPresidentHi,
+                                              BrandConfig.nationalPresidentEn,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ],
+                                ),
+                                const Divider(height: 20),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: AppStrings.t(
+                                    context,
+                                    BrandConfig.pillarsHi,
+                                    BrandConfig.pillarsEn,
+                                  )
+                                      .split('|')
+                                      .map(
+                                        (p) => Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 9,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primarySoft,
+                                            borderRadius: BorderRadius.circular(
+                                              AppRadius.pill,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            p.trim(),
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.primary,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // 2c. 2x2 Explore Organization Quick Grid
+                    GsapEntrance(
+                      delay: const Duration(milliseconds: 120),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                        child: Column(
                           children: [
-                            _OverlappingActionCard(
-                              accentColor: AppColors.primary,
-                              icon: Icons.badge_outlined,
-                              label: AppStrings.t(
-                                context,
-                                'पार्टी से जुड़ें',
-                                'Join Party',
-                              ),
-                              onTap: () => widget.onSwitchTab(3),
+                            Row(
+                              children: [
+                                _QuickModuleTile(
+                                  icon: Icons.timeline_rounded,
+                                  color: AppColors.primary,
+                                  title: AppStrings.t(
+                                    context,
+                                    'हमारी यात्रा',
+                                    'Our Journey',
+                                  ),
+                                  subtitle: '2009 – 2040',
+                                  onTap: () => Navigator.of(context).push(
+                                    gsapPageRoute(const OurJourneyScreen()),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                _QuickModuleTile(
+                                  icon: Icons.track_changes_rounded,
+                                  color: AppColors.accent,
+                                  title: AppStrings.t(
+                                    context,
+                                    'दृष्टि एवं उद्देश्य',
+                                    'Vision (Art. 5)',
+                                  ),
+                                  subtitle: AppStrings.t(
+                                    context,
+                                    '10 मुख्य लक्ष्य',
+                                    '10 Core Goals',
+                                  ),
+                                  onTap: () => Navigator.of(context).push(
+                                    gsapPageRoute(const VisionMissionScreen()),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 10),
-                            _OverlappingActionCard(
-                              accentColor: BrandConfig.infoBlue,
-                              icon: Icons.workspace_premium_outlined,
-                              label: AppStrings.t(
-                                context,
-                                'सदस्यता श्रेणियाँ',
-                                'Membership Tiers',
-                              ),
-                              onTap: () => Navigator.of(context).push(
-                                gsapPageRoute(const MembershipHubScreen()),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            _OverlappingActionCard(
-                              accentColor: BrandConfig.volunteerDark,
-                              icon: Icons.volunteer_activism_outlined,
-                              label: AppStrings.t(
-                                context,
-                                'स्वयंसेवक बनें',
-                                'Join as Volunteer',
-                              ),
-                              onTap: () => Navigator.of(context).push(
-                                gsapPageRoute(const OrgStructureScreen()),
-                              ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                _QuickModuleTile(
+                                  icon: Icons.account_tree_outlined,
+                                  color: BrandConfig.infoBlue,
+                                  title: AppStrings.t(
+                                    context,
+                                    'संगठन संरचना',
+                                    'Org Structure',
+                                  ),
+                                  subtitle: AppStrings.t(
+                                    context,
+                                    'संवैधानिक एवं प्रस्तावित',
+                                    'Levels & Tiers',
+                                  ),
+                                  onTap: () => Navigator.of(context).push(
+                                    gsapPageRoute(const OrgStructureScreen()),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                _QuickModuleTile(
+                                  icon: Icons.groups_2_outlined,
+                                  color: BrandConfig.volunteerDark,
+                                  title: AppStrings.t(
+                                    context,
+                                    'मोर्चा प्रकोष्ठ',
+                                    'Morchas',
+                                  ),
+                                  subtitle: AppStrings.t(
+                                    context,
+                                    'महिला • युवा • किसान',
+                                    'Art. 20–22 Wings',
+                                  ),
+                                  onTap: () => Navigator.of(context).push(
+                                    gsapPageRoute(const MorchasScreen()),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
 
                     // 3. Vision / Constitution Spotlight Carousel
                     GsapEntrance(
@@ -398,7 +621,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                                     Navigator.of(context).push(
                                                   gsapPageRoute(
                                                     i == 0
-                                                        ? const VisionMissionScreen()
+                                                        ? const LeadershipInfoScreen()
                                                         : const PartyConstitutionScreen(),
                                                   ),
                                                 ),
@@ -477,7 +700,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     ),
                     const SizedBox(height: 10),
 
-                    // 4. Press Releases / Official Announcements
+                    // 4. Official Announcements & Institutional Information
                     GsapEntrance(
                       delay: const Duration(milliseconds: 190),
                       child: Container(
@@ -489,90 +712,167 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                             SectionHeader(
                               title: AppStrings.t(
                                 context,
-                                'प्रेस विज्ञप्ति एवं घोषणाएँ',
-                                'PRESS RELEASE & CIRCULARS',
+                                'आधिकारिक घोषणाएँ',
+                                'Official Announcements',
                               ),
                               actionLabel: AppStrings.t(
                                 context,
-                                'सभी देखें',
-                                'View All',
+                                'विवरण',
+                                'Details',
                               ),
                               onAction: () => Navigator.of(context).push(
                                 gsapPageRoute(const AnnouncementsScreen()),
                               ),
                             ),
                             const SizedBox(height: 12),
-                            SizedBox(
-                              height: 164,
-                              child: ListView.separated(
-                                scrollDirection: Axis.horizontal,
-                                itemCount: DemoData.announcements.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(width: 12),
-                                itemBuilder: (context, i) {
-                                  final a = DemoData.announcements[i];
-                                  return SizedBox(
-                                    width: 285,
-                                    child: InstitutionalCard(
-                                      onTap: () => Navigator.of(context).push(
-                                        gsapPageRoute(
-                                          const AnnouncementsScreen(),
-                                        ),
+                            InstitutionalCard(
+                              backgroundColor: AppColors.secondaryBackground,
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.campaign_outlined,
+                                    color: AppColors.textSecondary,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      AppStrings.t(
+                                        context,
+                                        'अभी कोई आधिकारिक घोषणा उपलब्ध नहीं है।',
+                                        'No official announcements available.',
                                       ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Flexible(
-                                                child: StatusBadge(
-                                                  label: a.tag.resolve(context),
-                                                  color: AppColors.accent,
-                                                  backgroundColor:
-                                                      AppColors.accentSoft,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                a.date,
-                                                style: const TextStyle(
-                                                  fontSize: 11,
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            a.title.resolve(context),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                          const Spacer(),
-                                          Text(
-                                            a.summary.resolve(context),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              color: AppColors.textSecondary,
-                                            ),
-                                          ),
-                                        ],
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.textSecondary,
                                       ),
                                     ),
-                                  );
-                                },
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 14),
-                            const DemoModeBanner(),
+                            const SizedBox(height: 16),
+                            SectionHeader(
+                              title: AppStrings.t(
+                                context,
+                                'संगठन एवं कार्यालय जानकारी',
+                                'Organization & Office Info',
+                              ),
+                              actionLabel: AppStrings.t(
+                                context,
+                                'परिचय',
+                                'About',
+                              ),
+                              onAction: () => Navigator.of(context).push(
+                                gsapPageRoute(const AboutOrganizationScreen()),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            InstitutionalCard(
+                              padding: EdgeInsets.zero,
+                              child: Column(
+                                children: [
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.location_city_outlined,
+                                      color: AppColors.primary,
+                                    ),
+                                    title: Text(
+                                      AppStrings.t(
+                                        context,
+                                        'राष्ट्रीय मुख्यालय',
+                                        'National Headquarters',
+                                      ),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      AppStrings.t(
+                                        context,
+                                        BrandConfig.nationalHqHi,
+                                        BrandConfig.nationalHqEn,
+                                      ),
+                                    ),
+                                  ),
+                                  const Divider(),
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.apartment_outlined,
+                                      color: AppColors.primary,
+                                    ),
+                                    title: Text(
+                                      AppStrings.t(
+                                        context,
+                                        'केंद्रीय कार्यालय',
+                                        'Central Office',
+                                      ),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      AppStrings.t(
+                                        context,
+                                        BrandConfig.centralOfficeHi,
+                                        BrandConfig.centralOfficeEn,
+                                      ),
+                                    ),
+                                  ),
+                                  const Divider(),
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.flag_outlined,
+                                      color: AppColors.primary,
+                                    ),
+                                    title: Text(
+                                      AppStrings.t(
+                                        context,
+                                        'संवैधानिक उद्देश्य (अनुच्छेद 5)',
+                                        'Constitutional Objectives (Article 5)',
+                                      ),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                    trailing: const Icon(
+                                      Icons.chevron_right_rounded,
+                                    ),
+                                    onTap: () => Navigator.of(context).push(
+                                      gsapPageRoute(const VisionMissionScreen()),
+                                    ),
+                                  ),
+                                  const Divider(),
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.timeline_outlined,
+                                      color: AppColors.primary,
+                                    ),
+                                    title: Text(
+                                      AppStrings.t(
+                                        context,
+                                        'हमारी यात्रा (2009–2040)',
+                                        'Our Journey (2009–2040)',
+                                      ),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                    trailing: const Icon(
+                                      Icons.chevron_right_rounded,
+                                    ),
+                                    onTap: () => Navigator.of(context).push(
+                                      gsapPageRoute(const OurJourneyScreen()),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -611,11 +911,18 @@ class _OverlappingActionCard extends StatelessWidget {
             Container(
               margin: const EdgeInsets.only(top: 22),
               width: double.infinity,
-              height: 102,
+              height: 100,
               decoration: BoxDecoration(
                 color: AppColors.background,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(color: AppColors.border, width: 1),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.borderLight, width: 0.9),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
               child: Column(
                 children: [
@@ -637,11 +944,11 @@ class _OverlappingActionCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   Container(
-                    height: 5,
+                    height: 4,
                     decoration: BoxDecoration(
                       color: accentColor,
                       borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(AppRadius.md),
+                        bottom: Radius.circular(AppRadius.lg),
                       ),
                     ),
                   ),
@@ -654,11 +961,90 @@ class _OverlappingActionCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.background,
                 shape: BoxShape.circle,
-                border: Border.all(color: accentColor, width: 1.5),
+                border: Border.all(
+                  color: accentColor.withValues(alpha: 0.35),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: accentColor.withValues(alpha: 0.14),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Icon(icon, color: accentColor, size: 22),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickModuleTile extends StatelessWidget {
+  const _QuickModuleTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GsapScaleTap(
+        onTap: onTap,
+        child: InstitutionalCard(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -39,7 +39,7 @@ class DemoData {
       imageAsset: 'assets/images/president_banner.jpg',
     ),
     HeroBannerDemo(
-      tag: BiText('सदस्यता अभियान 2026', 'MEMBERSHIP DRIVE 2026'),
+      tag: BiText('सदस्यता अभियान', 'MEMBERSHIP DRIVE'),
       title: BiText(
         'संगठन से जुड़ें,\nपरिवर्तन का हिस्सा बनें',
         'Join the Organization,\nBe Part of the Change',
@@ -48,17 +48,43 @@ class DemoData {
         'प्राथमिक (₹100), सक्रिय (₹500) एवं आजीवन (₹11,000) सदस्यता',
         'Primary (₹100), Active (₹500) & Lifetime (₹11,000) Membership',
       ),
+      imageAsset: 'assets/images/banner_1_unity.jpg',
+    ),
+    HeroBannerDemo(
+      tag: BiText('संकल्प एवं दृष्टि', 'VISION & PLEDGE'),
+      title: BiText(
+        'विकसित भारत 2035\nएवं राष्ट्र निर्माण 2040',
+        'Viksit Bharat 2035 &\nNation Building 2040',
+      ),
+      subtitle: BiText(
+        'रोज़गार, डिजिटल प्रगति और सशक्त राष्ट्रीय सुरक्षा',
+        'Employment, Digital Progress & Strong National Security',
+      ),
+      imageAsset: 'assets/images/banner_2_viksit_bharat.jpg',
+    ),
+    HeroBannerDemo(
+      tag: BiText('मोर्चा एवं जनशक्ति', 'MORCHAS & EMPOWERMENT'),
+      title: BiText(
+        'किसान, युवा एवं\nमहिला सशक्तिकरण',
+        'Farmers, Youth &\nWomen Empowerment',
+      ),
+      subtitle: BiText(
+        'संविधान अनुच्छेद 20–22 के अंतर्गत संगठित जनभागीदारी',
+        'Organized Civic Participation under Articles 20–22',
+      ),
+      imageAsset: 'assets/images/banner_3_morchas.jpg',
     ),
     HeroBannerDemo(
       tag: BiText('राष्ट्र हित • जन हित', 'RASHTRA HIT • JAN HIT'),
       title: BiText(
-        'सामाजिक न्याय एवं\nसमृद्ध भारत का संकल्प',
-        'Samajik Nyay &\nSamriddh Bharat Pledge',
+        'भ्रष्टाचार-मुक्त शासन\nएवं सामाजिक न्याय',
+        'Corruption-Free Governance\n& Social Justice',
       ),
       subtitle: BiText(
-        'राष्ट्रीय से बूथ स्तर तक 5-स्तरीय संगठनात्मक ढाँचा',
-        '5-Tier Structured Leadership from National to Booth Level',
+        'राष्ट्रीय से बूथ स्तर तक पारदर्शी संवैधानिक ढाँचा',
+        'Transparent Constitutional Framework from National to Booth Level',
       ),
+      imageAsset: 'assets/images/banner_4_governance.jpg',
     ),
   ];
 
@@ -76,56 +102,7 @@ class DemoData {
     ),
   ];
 
-  static const List<VideoItemDemo> videos = [
-    VideoItemDemo(
-      id: 'VID-01',
-      category: 'Events',
-      categoryHi: 'कार्यक्रम',
-      title: BiText(
-        'राष्ट्रीय संगठन संवाद एवं जन-कल्याण सम्मेलन (डेमो)',
-        'National Organization Dialogue & Public Welfare Meet (Demo)',
-      ),
-      duration: '12:40',
-      date: '06 Dec 2026',
-      isLive: false,
-    ),
-    VideoItemDemo(
-      id: 'VID-02',
-      category: 'Press Meets',
-      categoryHi: 'प्रेस वार्ता',
-      title: BiText(
-        'जनहित नीतियों एवं बूथ अभियान पर विशेष प्रेस ब्रीफिंग (डेमो)',
-        'Special Press Briefing on Public Welfare & Booth Drive (Demo)',
-      ),
-      duration: '08:15',
-      date: '04 Dec 2026',
-      isLive: false,
-    ),
-    VideoItemDemo(
-      id: 'VID-03',
-      category: 'Leaders',
-      categoryHi: 'नेतृत्व',
-      title: BiText(
-        'राष्ट्र प्रथम, जनहित सर्वोपरि — विशेष संदेश (डेमो)',
-        'Nation First, Public Welfare Supreme — Keynote Message (Demo)',
-      ),
-      duration: '05:30',
-      date: '01 Dec 2026',
-      isLive: false,
-    ),
-    VideoItemDemo(
-      id: 'VID-04',
-      category: 'Outreach',
-      categoryHi: 'जनसंपर्क',
-      title: BiText(
-        'किसान एवं युवा संवाद कार्यक्रम झलकियाँ (डेमो)',
-        'Farmers & Youth Dialogue Program Highlights (Demo)',
-      ),
-      duration: '04:22',
-      date: '26 Nov 2026',
-      isLive: false,
-    ),
-  ];
+  static const List<VideoItemDemo> videos = [];
 
   static const List<MembershipTierDemo> membershipTiers = [
     MembershipTierDemo(
@@ -344,99 +321,11 @@ class DemoData {
     ),
   ];
 
-  static const List<AnnouncementDemo> announcements = [
-    AnnouncementDemo(
-      id: 'ANN-DEMO-01',
-      title: BiText(
-        'संगठन विस्तार एवं बूथ सशक्तिकरण अभियान (डेमो)',
-        'Organizational Expansion & Booth Strengthening Drive (Demo)',
-      ),
-      date: '06 Dec 2026',
-      tag: BiText('प्रेस विज्ञप्ति', 'PRESS RELEASE'),
-      summary: BiText(
-        'सभी प्रदेश एवं जिला इकाइयों के लिए आगामी जनसंपर्क कार्यक्रम की रूपरेखा जारी की गई है।',
-        'Outline for the upcoming public outreach program has been shared for state and district units.',
-      ),
-    ),
-    AnnouncementDemo(
-      id: 'ANN-DEMO-02',
-      title: BiText(
-        'वार्षिक सदस्यता नवीनीकरण सूचना (डेमो)',
-        'Annual Membership Renewal Notice (Demo)',
-      ),
-      date: '02 Dec 2026',
-      tag: BiText('सदस्यता', 'MEMBERSHIP'),
-      summary: BiText(
-        'सदस्य अपने डिजिटल सदस्यता रिकॉर्ड और रसीद इतिहास का पूर्वावलोकन इस पोर्टल में देख सकते हैं।',
-        'Members can preview their digital membership record and receipt history in this portal.',
-      ),
-    ),
-    AnnouncementDemo(
-      id: 'ANN-DEMO-03',
-      title: BiText(
-        'संविधान पुस्तिका (संस्करण 2026) उपलब्ध (डेमो)',
-        'Party Constitution Booklet (2026 Edition) Available (Demo)',
-      ),
-      date: '28 Nov 2026',
-      tag: BiText('दस्तावेज़', 'DOCUMENT'),
-      summary: BiText(
-        'राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) का आधिकारिक संविधान दस्तावेज़ केंद्र में पढ़ा जा सकता है।',
-        'The official constitution is available in the Documents & Literature section.',
-      ),
-    ),
-  ];
+  static const List<AnnouncementDemo> announcements = [];
 
-  static const List<DocumentDemo> documents = [
-    DocumentDemo(
-      id: 'DOC-01',
-      title: BiText('पार्टी संविधान — पूर्ण पाठ (डेमो)', 'Party Constitution — Full Text (Demo)'),
-      category: BiText('संविधान', 'Constitution'),
-      size: '1.8 MB • PDF (Demo)',
-      updated: 'Dec 2026',
-    ),
-    DocumentDemo(
-      id: 'DOC-02',
-      title: BiText('संगठनात्मक संरचना नियमावली (डेमो)', 'Organizational Structure Manual (Demo)'),
-      category: BiText('संगठन', 'Organization'),
-      size: '940 KB • PDF (Demo)',
-      updated: 'Nov 2026',
-    ),
-    DocumentDemo(
-      id: 'DOC-03',
-      title: BiText('सदस्यता आचार संहिता (डेमो)', 'Membership Code of Conduct (Demo)'),
-      category: BiText('दिशानिर्देश', 'Guidelines'),
-      size: '620 KB • PDF (Demo)',
-      updated: 'Nov 2026',
-    ),
-    DocumentDemo(
-      id: 'DOC-04',
-      title: BiText('आंतरिक निर्वाचन नियम पुस्तिका (डेमो)', 'Internal Election Rulebook (Demo)'),
-      category: BiText('निर्वाचन', 'Election'),
-      size: '1.1 MB • PDF (Demo)',
-      updated: 'Oct 2026',
-    ),
-  ];
+  static const List<DocumentDemo> documents = [];
 
-  static const List<MeetingEventDemo> events = [
-    MeetingEventDemo(
-      title: BiText('राष्ट्रीय कार्यकारिणी समीक्षा बैठक (डेमो)', 'National Executive Review Meeting (Demo)'),
-      date: '14 Dec 2026 • 11:00 AM',
-      location: BiText('नई दिल्ली / लाइव (डेमो)', 'New Delhi / Live (Demo)'),
-      status: BiText('आगामी', 'Upcoming'),
-    ),
-    MeetingEventDemo(
-      title: BiText('प्रदेश संगठन समन्वय सम्मेलन (डेमो)', 'State Organization Coordination Meet (Demo)'),
-      date: '21 Dec 2026 • 10:30 AM',
-      location: BiText('जयपुर संभाग (डेमो)', 'Jaipur Division (Demo)'),
-      status: BiText('निर्धारित', 'Scheduled'),
-    ),
-    MeetingEventDemo(
-      title: BiText('किसान एवं युवा संवाद कार्यक्रम (डेमो)', 'Farmers & Youth Dialogue Program (Demo)'),
-      date: '28 Dec 2026 • 04:00 PM',
-      location: BiText('जिला केंद्र (डेमो)', 'District Centre (Demo)'),
-      status: BiText('निर्धारित', 'Scheduled'),
-    ),
-  ];
+  static const List<MeetingEventDemo> events = [];
 
   static const List<ReceiptDemo> receipts = [
     ReceiptDemo(

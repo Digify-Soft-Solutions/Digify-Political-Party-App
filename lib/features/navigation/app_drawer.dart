@@ -149,11 +149,6 @@ class _AppDrawerState extends State<AppDrawer> {
                     onTap: () => _openPage(const MorchasScreen()),
                   ),
                   _DrawerTile(
-                    icon: Icons.grid_view_outlined,
-                    label: AppStrings.t(context, '12 विभाग', '12 Departments'),
-                    onTap: () => _openPage(const DepartmentsScreen()),
-                  ),
-                  _DrawerTile(
                     icon: Icons.account_tree_outlined,
                     label: AppStrings.t(context, 'संगठन संरचना', 'Organisation'),
                     onTap: () => _openPage(const OrgStructureScreen()),
@@ -164,14 +159,9 @@ class _AppDrawerState extends State<AppDrawer> {
                     onTap: () => _openPage(const PartyConstitutionScreen()),
                   ),
                   _DrawerTile(
-                    icon: Icons.folder_copy_outlined,
-                    label: AppStrings.t(context, 'दस्तावेज़ केंद्र', 'Documents Centre'),
-                    onTap: () => _openPage(const DocumentsCentreScreen()),
-                  ),
-                  _DrawerTile(
-                    icon: Icons.event_available_outlined,
-                    label: AppStrings.t(context, 'आगामी कार्यक्रम', 'Upcoming Events'),
-                    onTap: () => _openPage(const MeetingsEventsScreen()),
+                    icon: Icons.timeline_outlined,
+                    label: AppStrings.t(context, 'हमारी यात्रा (2009–2040)', 'Our Journey'),
+                    onTap: () => _openPage(const OurJourneyScreen()),
                   ),
                   _DrawerTile(
                     icon: Icons.badge_outlined,
@@ -195,42 +185,26 @@ class _AppDrawerState extends State<AppDrawer> {
               ),
             ),
 
-            // Pinned Social Footer Row
+            // Pinned Office Location Footer
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: const BoxDecoration(
-                color: AppColors.background,
+                color: AppColors.secondaryBackground,
                 border: Border(top: BorderSide(color: AppColors.borderLight)),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _SocialCircle(
-                    color: const Color(0xFF1877F2),
-                    icon: Icons.facebook_rounded,
-                    label: 'Facebook',
-                  ),
-                  _SocialCircle(
-                    color: Colors.black,
-                    icon: Icons.alternate_email_rounded,
-                    label: 'X / Twitter',
-                  ),
-                  _SocialCircle(
-                    color: AppColors.accent,
-                    icon: Icons.play_arrow_rounded,
-                    label: 'YouTube',
-                  ),
-                  _SocialCircle(
-                    color: const Color(0xFFE4405F),
-                    icon: Icons.camera_alt_outlined,
-                    label: 'Instagram',
-                  ),
-                  _SocialCircle(
-                    color: const Color(0xFF25D366),
-                    icon: Icons.chat_bubble_outline_rounded,
-                    label: 'WhatsApp',
-                  ),
-                ],
+              child: Text(
+                AppStrings.t(
+                  context,
+                  'राष्ट्रीय मुख्यालय: लखनऊ • केंद्रीय कार्यालय: नोएडा',
+                  'HQ: Lucknow, UP • Central Office: Noida, UP',
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ],
@@ -288,40 +262,6 @@ class _SubDrawerTile extends StatelessWidget {
         style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
       ),
       onTap: onTap,
-    );
-  }
-}
-
-class _SocialCircle extends StatelessWidget {
-  const _SocialCircle({
-    required this.color,
-    required this.icon,
-    required this.label,
-  });
-
-  final Color color;
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return GsapScaleTap(
-      onTap: () {
-        showDemoSuccessModal(
-          context: context,
-          title: label,
-          message: AppStrings.t(
-            context,
-            'आधिकारिक $label चैनल लिंक (डेमो पूर्वावलोकन)।',
-            'Official $label channel link (Demonstration preview).',
-          ),
-        );
-      },
-      child: CircleAvatar(
-        radius: 17,
-        backgroundColor: color,
-        child: Icon(icon, color: Colors.white, size: 18),
-      ),
     );
   }
 }

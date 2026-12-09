@@ -30,13 +30,13 @@ class AccountHubScreen extends StatelessWidget {
       ),
       (
         Icons.account_tree_outlined,
-        AppStrings.t(context, 'संगठन संरचना (5 स्तर)', 'Organisation (5 Levels)'),
+        AppStrings.t(context, 'संगठन संरचना', 'Organisation'),
         const OrgStructureScreen(),
       ),
       (
-        Icons.grid_view_outlined,
-        AppStrings.t(context, '12 विभाग एवं मोर्चे', '12 Departments & Wings'),
-        const DepartmentsScreen(),
+        Icons.groups_outlined,
+        AppStrings.t(context, 'मोर्चे एवं प्रकोष्ठ', 'Morchas & Wings'),
+        const MorchasScreen(),
       ),
       (
         Icons.settings_outlined,
@@ -406,40 +406,143 @@ class ContactSupportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pending = AppStrings.t(context, 'पुष्टि लंबित', 'Pending confirmation');
     return Scaffold(
       backgroundColor: AppColors.secondaryBackground,
       appBar: InstitutionalAppBar(
         title: AppStrings.t(context, 'संपर्क करें', 'Contact Us'),
       ),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: InstitutionalCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppStrings.t(
-                  context,
-                  BrandConfig.partyNameHi,
-                  BrandConfig.partyNameEn,
+        children: [
+          InstitutionalCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.location_city_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    AppStrings.t(
+                      context,
+                      'राष्ट्रीय मुख्यालय',
+                      'National Headquarters',
+                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    AppStrings.t(
+                      context,
+                      BrandConfig.nationalHqHi,
+                      BrandConfig.nationalHqEn,
+                    ),
+                  ),
                 ),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AppStrings.t(
-                  context,
-                  BrandConfig.officeAddressHi,
-                  BrandConfig.officeAddressEn,
+                const Divider(),
+                ListTile(
+                  leading: const Icon(
+                    Icons.apartment_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    AppStrings.t(context, 'केंद्रीय कार्यालय', 'Central Office'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    AppStrings.t(
+                      context,
+                      BrandConfig.centralOfficeHi,
+                      BrandConfig.centralOfficeEn,
+                    ),
+                  ),
                 ),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 6),
-              const Text('Email: ${BrandConfig.supportEmail}'),
-            ],
+                const Divider(),
+                ListTile(
+                  leading: const Icon(
+                    Icons.home_work_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    AppStrings.t(
+                      context,
+                      'पंजीकृत कार्यालय',
+                      'Registered Office',
+                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    AppStrings.t(
+                      context,
+                      BrandConfig.registeredOfficeHi,
+                      BrandConfig.registeredOfficeEn,
+                    ),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(
+                    Icons.phone_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    AppStrings.t(context, 'मोबाइल नंबर', 'Mobile Number'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(BrandConfig.contactMobile),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(
+                    Icons.language_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    AppStrings.t(context, 'आधिकारिक वेबसाइट', 'Official Website'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    AppStrings.t(
+                      context,
+                      '${BrandConfig.officialWebsite} (शीघ्र लाइव)',
+                      '${BrandConfig.officialWebsite} (Launching soon)',
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 12),
+          InstitutionalCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.t(
+                    context,
+                    'अतिरिक्त संपर्क विवरण (पुष्टि लंबित)',
+                    'Additional Contact Details (Pending Confirmation)',
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  AppStrings.t(
+                    context,
+                    '• आधिकारिक ईमेल: $pending\n• सोशल मीडिया लिंक: $pending\n• कार्यालय समय: $pending',
+                    '• Official email address: $pending\n• Official social media URLs: $pending\n• Official office timings: $pending',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

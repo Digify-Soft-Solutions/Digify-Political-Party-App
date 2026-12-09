@@ -26,8 +26,8 @@ class InstitutionalCard extends StatelessWidget {
   const InstitutionalCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(14),
-    this.borderColor = AppColors.border,
+    this.padding = const EdgeInsets.all(16),
+    this.borderColor = AppColors.borderLight,
     this.backgroundColor = AppColors.background,
     this.onTap,
   });
@@ -44,12 +44,19 @@ class InstitutionalCard extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: borderColor, width: 0.9),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         clipBehavior: Clip.antiAlias,
         child: Padding(padding: padding, child: child),
       ),

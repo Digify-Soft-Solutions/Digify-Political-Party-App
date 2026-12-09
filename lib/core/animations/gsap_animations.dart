@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 
@@ -124,7 +125,12 @@ class _GsapScaleTapState extends State<GsapScaleTap> {
       onTapCancel: widget.onTap == null
           ? null
           : () => setState(() => _pressed = false),
-      onTap: widget.onTap,
+      onTap: widget.onTap == null
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              widget.onTap!();
+            },
       child: AnimatedScale(
         scale: (_pressed && !reduce) ? widget.scaleDown : 1.0,
         duration: const Duration(milliseconds: 110),
