@@ -36,9 +36,12 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
+    const fontFallback = ['NotoSansDevanagari'];
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: 'PlusJakartaSans',
+      fontFamilyFallback: fontFallback,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
@@ -59,45 +62,55 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: 'PlusJakartaSans',
+          fontFamilyFallback: fontFallback,
           color: Colors.white,
-          fontSize: 19,
-          fontWeight: FontWeight.w500,
-          letterSpacing: 0.0,
+          fontSize: 18.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
         ),
         iconTheme: IconThemeData(color: Colors.white, size: 24),
       ),
-      textTheme: base.textTheme.copyWith(
-        headlineSmall: const TextStyle(
-          fontSize: 21,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
-          letterSpacing: -0.3,
-          height: 1.25,
-        ),
-        titleLarge: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
-          letterSpacing: -0.2,
-        ),
-        titleMedium: const TextStyle(
-          fontSize: 15.5,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
-        ),
-        bodyLarge: const TextStyle(
-          fontSize: 14.5,
-          fontWeight: FontWeight.w400,
-          color: AppColors.textPrimary,
-          height: 1.45,
-        ),
-        bodyMedium: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w400,
-          color: AppColors.textSecondary,
-          height: 1.45,
-        ),
-      ),
+      textTheme: base.textTheme
+          .copyWith(
+            headlineSmall: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+              letterSpacing: -0.35,
+              height: 1.25,
+            ),
+            titleLarge: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+              letterSpacing: -0.25,
+              height: 1.3,
+            ),
+            titleMedium: const TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+              letterSpacing: -0.1,
+              height: 1.35,
+            ),
+            bodyLarge: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w400,
+              color: AppColors.textPrimary,
+              height: 1.5,
+            ),
+            bodyMedium: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w400,
+              color: AppColors.textSecondary,
+              height: 1.48,
+            ),
+          )
+          .apply(
+            fontFamily: 'PlusJakartaSans',
+            fontFamilyFallback: fontFallback,
+          ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,

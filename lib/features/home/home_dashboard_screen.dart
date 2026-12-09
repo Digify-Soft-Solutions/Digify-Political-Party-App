@@ -130,7 +130,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                         child: Column(
                           children: [
                             SizedBox(
-                              height: 228,
+                              height: 294,
                               child: PageView.builder(
                                 controller: _heroCtrl,
                                 itemCount: DemoData.heroBanners.length,
@@ -147,128 +147,113 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                     ),
                                     clipBehavior: Clip.antiAlias,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF0B2912),
+                                      color: const Color(0xFF09240F),
                                       borderRadius: BorderRadius.circular(
                                         AppRadius.lg,
                                       ),
                                       border: Border.all(
                                         color: Colors.white.withValues(
-                                          alpha: 0.16,
+                                          alpha: 0.18,
                                         ),
                                       ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.22),
+                                          blurRadius: 14,
+                                          offset: const Offset(0, 6),
+                                        ),
+                                      ],
                                     ),
-                                    child: Stack(
-                                      fit: StackFit.expand,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
                                       children: [
-                                        if (slide.imageAsset != null)
-                                          Image.asset(
-                                            slide.imageAsset!,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
-                                              colors: [
-                                                Colors.black.withValues(
-                                                  alpha: slide.imageAsset !=
-                                                          null
-                                                      ? 0.25
-                                                      : 0.0,
+                                        // Unobstructed full-view banner artwork
+                                        SizedBox(
+                                          height: 176,
+                                          child: slide.imageAsset != null
+                                              ? Image.asset(
+                                                  slide.imageAsset!,
+                                                  fit: BoxFit.cover,
+                                                  width: double.infinity,
+                                                )
+                                              : const Center(
+                                                  child: EmblemLogo(size: 72),
                                                 ),
-                                                Colors.black.withValues(
-                                                  alpha: slide.imageAsset !=
-                                                          null
-                                                      ? 0.82
-                                                      : 0.25,
+                                        ),
+                                        // Clean text caption strip below the banner
+                                        Expanded(
+                                          child: Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                              14,
+                                              10,
+                                              14,
+                                              10,
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 2.5,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: AppColors.accent,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      4,
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    slide.tag.resolve(context),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      fontSize: 9.5,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: Colors.white,
+                                                      letterSpacing: 0.4,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 6),
+                                                Text(
+                                                  slide.title
+                                                      .resolve(context)
+                                                      .replaceAll('\n', ' '),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: Colors.white,
+                                                    height: 1.2,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 3),
+                                                Text(
+                                                  slide.subtitle
+                                                      .resolve(context),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 11.5,
+                                                    color: Colors.white70,
+                                                    height: 1.25,
+                                                  ),
                                                 ),
                                               ],
                                             ),
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.all(16),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.end,
-                                                  children: [
-                                                    Container(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 3,
-                                                      ),
-                                                      decoration: BoxDecoration(
-                                                        color: AppColors.accent,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(4),
-                                                      ),
-                                                      child: Text(
-                                                        slide.tag
-                                                            .resolve(context),
-                                                        style: const TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          color: Colors.white,
-                                                          letterSpacing: 0.4,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 8),
-                                                    Text(
-                                                      slide.title
-                                                          .resolve(context),
-                                                      maxLines: 2,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: const TextStyle(
-                                                        fontSize: 17.5,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        color: Colors.white,
-                                                        height: 1.25,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 4),
-                                                    Text(
-                                                      slide.subtitle
-                                                          .resolve(context),
-                                                      maxLines: 2,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: const TextStyle(
-                                                        fontSize: 12,
-                                                        color: Colors.white70,
-                                                        height: 1.3,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              if (slide.imageAsset == null) ...[
-                                                const SizedBox(width: 12),
-                                                Container(
-                                                  padding:
-                                                      const EdgeInsets.all(4),
-                                                  decoration:
-                                                      const BoxDecoration(
-                                                    color: Colors.white,
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                  child: const EmblemLogo(
-                                                    size: 68,
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
                                           ),
                                         ),
                                       ],

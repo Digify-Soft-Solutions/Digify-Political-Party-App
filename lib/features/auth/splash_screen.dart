@@ -20,17 +20,18 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _logoOpacity;
   late final Animation<double> _textOpacity;
   late final Animation<Offset> _textSlide;
+  bool _started = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1050),
+      duration: const Duration(milliseconds: 950),
     );
     _logoScale = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.0, 0.62, curve: Curves.easeOutBack),
+      curve: const Interval(0.0, 0.55, curve: Curves.easeOutCubic),
     );
     _logoOpacity = CurvedAnimation(
       parent: _controller,
@@ -38,15 +39,15 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _textOpacity = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.35, 0.85, curve: Curves.easeOut),
+      curve: const Interval(0.30, 0.85, curve: Curves.easeOut),
     );
     _textSlide = Tween<Offset>(
-      begin: const Offset(0, 16),
+      begin: const Offset(0, 12),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.35, 0.85, curve: kGsapEaseOut),
+        curve: const Interval(0.30, 0.85, curve: kGsapEaseOut),
       ),
     );
   }
@@ -54,14 +55,16 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
     if (shouldReduceMotion(context)) {
       _controller.value = 1.0;
-      Future.delayed(const Duration(milliseconds: 600), () {
+      Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) widget.onFinished();
       });
     } else {
       _controller.forward();
-      Future.delayed(const Duration(milliseconds: 1900), () {
+      Future.delayed(const Duration(milliseconds: 1650), () {
         if (mounted) widget.onFinished();
       });
     }
@@ -78,103 +81,123 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Stack(
-          children: [
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, _) {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Opacity(
-                          opacity: _logoOpacity.value.clamp(0.0, 1.0),
-                          child: Transform.scale(
-                            scale: 0.78 + (0.22 * _logoScale.value),
-                            child: const EmblemLogo(size: 132),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        Opacity(
-                          opacity: _textOpacity.value.clamp(0.0, 1.0),
-                          child: Transform.translate(
-                            offset: _textSlide.value,
-                            child: Column(
-                              children: [
-                                const Text(
-                                  BrandConfig.partyNameHi,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 21,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                    height: 1.3,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  BrandConfig.partyNameEn,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(height: 14),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primarySoft,
-                                    borderRadius:
-                                        BorderRadius.circular(AppRadius.pill),
-                                    border: Border.all(
-                                      color: AppColors.primary
-                                          .withValues(alpha: 0.28),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    BrandConfig.mottoHi,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                ),
-                              ],
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            return Column(
+              children: [
+                // Top institutional ribbon
+                Container(height: 4, color: AppColors.primary),
+                Container(height: 2, color: AppColors.accent),
+
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Opacity(
+                            opacity: _logoOpacity.value.clamp(0.0, 1.0),
+                            child: Transform.scale(
+                              scale: 0.92 + (0.08 * _logoScale.value),
+                              child: const EmblemLogo(size: 104),
                             ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 28,
-              child: Column(
-                children: [
-                  SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      color: AppColors.primary,
+                          const SizedBox(height: 22),
+                          Opacity(
+                            opacity: _textOpacity.value.clamp(0.0, 1.0),
+                            child: Transform.translate(
+                              offset: _textSlide.value,
+                              child: Column(
+                                children: [
+                                  const Text(
+                                    BrandConfig.partyNameHi,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  const Text(
+                                    'RASHTRIYA PARIVARTAN PARTY (AKHAND BHARAT)',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textSecondary,
+                                      letterSpacing: 1.0,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  Container(
+                                    width: 48,
+                                    height: 2,
+                                    color: AppColors.borderLight,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const Text(
+                                    BrandConfig.mottoHi,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.accent,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
+                ),
+
+                // Clean institutional footer bar
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: AppColors.secondaryBackground,
+                    border: Border(
+                      top: BorderSide(color: AppColors.borderLight),
+                    ),
+                  ),
+                  child: const Column(
+                    children: [
+                      Text(
+                        'स्थापना संकल्प 2009  •  राष्ट्र निर्माण 2040',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        BrandConfig.officialWebsite,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
