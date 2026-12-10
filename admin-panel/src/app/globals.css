@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --rpp-bg: #F5F7F6;
+  --rpp-card: #FFFFFF;
+  --rpp-text: #17211B;
+  --rpp-muted: #64748B;
+  --rpp-green: #006400;
+  --rpp-green-dark: #004B00;
+  --rpp-green-soft: #E8F5E9;
+  --rpp-red: #D50000;
+  --rpp-red-soft: #FEF2F2;
+  --rpp-border: #CBD5E1;
+  --rpp-border-light: #E2E8F0;
+}
+
+body {
+  background-color: var(--rpp-bg);
+  color: var(--rpp-text);
+  font-family: var(--font-jakarta), var(--font-devanagari), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100dvh;
+}
+
+/* Crisp thin scrollbar matching LIMS */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* LIMS-inspired SVG Success Checkmark Animation */
+@keyframes rppStrokeCircle {
+  from {
+    stroke-dashoffset: 140;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rppStrokeCheck {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rppSuccessGlow {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.rpp-circle-draw {
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  animation: rppStrokeCircle 0.38s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.rpp-check-draw {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: rppStrokeCheck 0.28s cubic-bezier(0.65, 0, 0.45, 1) 0.18s forwards;
+}
+
+.rpp-success-glow {
+  animation: rppSuccessGlow 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpp-circle-draw,
+  .rpp-check-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .rpp-success-glow {
+    animation: none !important;
+    opacity: 0.2 !important;
+  }
+}
+

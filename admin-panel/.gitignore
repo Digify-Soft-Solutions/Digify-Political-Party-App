@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Next.js build & generated files
+.next/
+out/
+next-env.d.ts
+
+# Local environment & secrets (keep .env.example trackable)
+.env*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Internal audit reports & testing artifacts (preserved locally)
+RPP_ADMIN_PANEL_*.md
+audit-evidence/
+playwright-report/
+test-results/
+tmp-screenshots/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+
+# TypeScript incremental cache, logs & auto-generated agent files
+*.tsbuildinfo
+*.log
+AGENTS.md
