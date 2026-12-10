@@ -1,6 +1,8 @@
 -- ============================================================================
--- Migration 0003: Server-Side Audit Triggers & Segregated Storage Buckets
+-- Migration 0003: Server-Side Audit Triggers & Hardened Storage Publication
 -- ============================================================================
+
+BEGIN;
 
 -- 1. Trusted Server-Side Audit Trigger Function (Tamper-Resistant)
 CREATE OR REPLACE FUNCTION public.fn_record_admin_audit()
@@ -22,20 +24,28 @@ BEGIN
 
   IF TG_TABLE_NAME = 'site_settings' THEN
     v_entity_id := COALESCE(NEW.key, OLD.key);
-    -- Never log private setting payloads in audit metadata
+    -- Never log private setting payloads or credentials in audit metadata
     v_meta := jsonb_build_object(
       'key', v_entity_id,
       'is_public', COALESCE(NEW.is_public, OLD.is_public)
     );
   ELSE
     v_entity_id := COALESCE(NEW.id::text, OLD.id::text);
-    IF TG_OP = 'UPDATE' AND TG_TABLE_NAME = 'admin_users' THEN
-      v_meta := jsonb_build_object(
-        'old_role', OLD.role,
-        'new_role', NEW.role,
-        'old_active', OLD.is_active,
-        'new_active', NEW.is_active
-      );
+    IF TG_TABLE_NAME = 'admin_users' THEN
+      IF TG_OP = 'UPDATE' THEN
+        v_meta := jsonb_build_object(
+          'old_role', OLD.role,
+          'new_role', NEW.role,
+          'old_active', OLD.is_active,
+          'new_active', NEW.is_active
+        );
+      ELSIF TG_OP = 'DELETE' THEN
+        -- Preserve target email snapshot if an admin account is deleted
+        v_meta := jsonb_build_object(
+          'deleted_admin_email', OLD.email,
+          'deleted_role', OLD.role
+        );
+      END IF;
     END IF;
   END IF;
 
@@ -99,11 +109,13 @@ VALUES
   ('private-docs-drafts', 'private-docs-drafts', false, 10485760, ARRAY['application/pdf'])
 ON CONFLICT (id) DO NOTHING;
 
--- Storage RLS Policies (Prefixed rpp_ to avoid colliding with other project policies)
+-- 3. Storage RLS Policies
+-- Anon & authenticated can read approved public buckets
 CREATE POLICY rpp_public_buckets_read ON storage.objects
   FOR SELECT TO anon, authenticated
   USING (bucket_id IN ('public-media', 'public-docs'));
 
+-- Only active super_admin / content_editor can read private drafts
 CREATE POLICY rpp_private_draft_buckets_admin_read ON storage.objects
   FOR SELECT TO authenticated
   USING (
@@ -111,28 +123,104 @@ CREATE POLICY rpp_private_draft_buckets_admin_read ON storage.objects
     AND public.has_admin_role(ARRAY['super_admin', 'content_editor'])
   );
 
-CREATE POLICY rpp_storage_admin_insert ON storage.objects
+-- Direct uploads & updates are RESTRICTED to PRIVATE draft buckets only.
+-- Direct client uploads or overwrites into public-media / public-docs are denied.
+CREATE POLICY rpp_storage_draft_insert ON storage.objects
   FOR INSERT TO authenticated
   WITH CHECK (
-    bucket_id IN ('public-media', 'private-media-drafts', 'public-docs', 'private-docs-drafts')
+    bucket_id IN ('private-media-drafts', 'private-docs-drafts')
     AND public.has_admin_role(ARRAY['super_admin', 'content_editor'])
   );
 
-CREATE POLICY rpp_storage_admin_update ON storage.objects
+CREATE POLICY rpp_storage_draft_update ON storage.objects
   FOR UPDATE TO authenticated
   USING (
-    bucket_id IN ('public-media', 'private-media-drafts', 'public-docs', 'private-docs-drafts')
+    bucket_id IN ('private-media-drafts', 'private-docs-drafts')
     AND public.has_admin_role(ARRAY['super_admin', 'content_editor'])
   )
   WITH CHECK (
-    bucket_id IN ('public-media', 'private-media-drafts', 'public-docs', 'private-docs-drafts')
+    bucket_id IN ('private-media-drafts', 'private-docs-drafts')
     AND public.has_admin_role(ARRAY['super_admin', 'content_editor'])
   );
 
-CREATE POLICY rpp_storage_admin_delete ON storage.objects
+-- Draft deletion allowed for content_editor & super_admin; public bucket writes/deletes
+-- restricted to super_admin via official Supabase Storage API (never direct SQL storage.objects writes)
+CREATE POLICY rpp_storage_draft_delete ON storage.objects
   FOR DELETE TO authenticated
   USING (
-    bucket_id IN ('public-media', 'private-media-drafts', 'public-docs', 'private-docs-drafts')
+    bucket_id IN ('private-media-drafts', 'private-docs-drafts')
     AND public.has_admin_role(ARRAY['super_admin', 'content_editor'])
   );
 
+CREATE POLICY rpp_storage_public_insert ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    bucket_id IN ('public-media', 'public-docs')
+    AND public.is_super_admin()
+  );
+
+CREATE POLICY rpp_storage_public_delete ON storage.objects
+  FOR DELETE TO authenticated
+  USING (
+    bucket_id IN ('public-media', 'public-docs')
+    AND public.is_super_admin()
+  );
+
+-- 4. Auditable Storage Publication Logger (Storage API handles actual binary copy/delete)
+CREATE OR REPLACE FUNCTION public.log_storage_publication(
+  p_action text,
+  p_public_bucket text,
+  p_public_path text,
+  p_draft_source text DEFAULT NULL
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, storage, pg_temp
+AS $$
+DECLARE
+  v_actor_id uuid := auth.uid();
+  v_actor_email text;
+BEGIN
+  IF NOT public.is_super_admin() THEN
+    RAISE EXCEPTION 'Unauthorized: active super_admin required.';
+  END IF;
+
+  IF p_action NOT IN ('PUBLISH_ASSET', 'UNPUBLISH_ASSET') THEN
+    RAISE EXCEPTION 'Invalid storage audit action: %', p_action;
+  END IF;
+
+  IF p_public_bucket NOT IN ('public-media', 'public-docs') THEN
+    RAISE EXCEPTION 'Invalid public bucket: %', p_public_bucket;
+  END IF;
+
+  IF p_action = 'PUBLISH_ASSET' AND NOT EXISTS (
+    SELECT 1 FROM storage.objects WHERE bucket_id = p_public_bucket AND name = p_public_path
+  ) THEN
+    RAISE EXCEPTION 'Public object must be uploaded via Storage API before logging publication.';
+  END IF;
+
+  SELECT email INTO v_actor_email FROM public.admin_users WHERE id = v_actor_id;
+
+  INSERT INTO public.admin_audit_logs (
+    actor_id, actor_email, action, entity_table, entity_id, summary, metadata
+  ) VALUES (
+    v_actor_id,
+    v_actor_email,
+    p_action,
+    'storage.objects',
+    p_public_bucket || '/' || p_public_path,
+    p_action || ' on ' || p_public_bucket || '/' || p_public_path,
+    jsonb_build_object(
+      'public_bucket', p_public_bucket,
+      'public_path', p_public_path,
+      'draft_source', p_draft_source
+    )
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.log_storage_publication(text, text, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.log_storage_publication(text, text, text, text) TO authenticated;
+
+COMMIT;

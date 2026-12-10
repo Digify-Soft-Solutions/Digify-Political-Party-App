@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useAdminData } from "@/contexts/AdminDataContext";
 import { ProfileMenuDropdown } from "@/components/dropdowns/ProfileMenuDropdown";
+import { ErrorBanner, TableSkeleton } from "@/components/common/UiPrimitives";
 import { prefersReducedMotion } from "@/lib/gsap";
 
 interface NavGroup {
@@ -70,7 +71,15 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { sessionUser, authHydrated, logoutDemo } = useAdminData();
+  const {
+    isLiveSupabase,
+    sessionUser,
+    authHydrated,
+    dataLoading,
+    dataError,
+    refreshData,
+    logoutDemo,
+  } = useAdminData();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -193,8 +202,30 @@ export function AdminShell({
         {renderNav(collapsed)}
         {!collapsed && (
           <div className="p-3 border-t border-rpp-border-light bg-slate-50 text-[10px] text-rpp-muted">
-            <p className="font-bold text-rpp-text">Phase 1 Frontend Demo</p>
-            <p className="mt-0.5">Synthetic data only • Supabase disconnected</p>
+            {isLiveSupabase ? (
+              <>
+                <p className="font-bold text-rpp-text flex items-center gap-1.5">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      dataError ? "bg-red-500" : dataLoading ? "bg-amber-500" : "bg-emerald-500"
+                    }`}
+                  />
+                  {dataError
+                    ? "Supabase Error"
+                    : dataLoading
+                      ? "Connecting..."
+                      : "Supabase Connected"}
+                </p>
+                <p className="mt-0.5">
+                  {dataError ? "Check RLS or network and retry" : "Live PostgreSQL • RLS active"}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-bold text-rpp-text">Phase 1 Frontend Demo</p>
+                <p className="mt-0.5">Synthetic data only • Supabase disconnected</p>
+              </>
+            )}
           </div>
         )}
       </aside>
@@ -262,19 +293,36 @@ export function AdminShell({
 
             <div className="flex items-center gap-2.5 shrink-0">
               <span
-                title="Development demonstration mode — live Supabase disconnected"
+                title={
+                  isLiveSupabase
+                    ? dataError
+                      ? "Supabase connectivity issue detected"
+                      : "Connected to live Supabase PostgreSQL & Auth"
+                    : "Development demonstration mode — live Supabase disconnected"
+                }
                 className="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-rpp-text border border-rpp-border-light"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                DEV DEMO
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isLiveSupabase
+                      ? dataError
+                        ? "bg-red-500"
+                        : dataLoading
+                          ? "bg-amber-500"
+                          : "bg-emerald-500"
+                      : "bg-amber-500"
+                  }`}
+                />
+                {isLiveSupabase ? (dataError ? "DB ERROR" : "SUPABASE LIVE") : "DEV DEMO"}
               </span>
               <ProfileMenuDropdown
                 email={sessionUser.email}
                 fullName={sessionUser.fullName}
                 role={sessionUser.role}
+                isDemo={sessionUser.isDemo}
                 onOpenSettings={() => navigate("/settings")}
-                onSignOut={() => {
-                  logoutDemo();
+                onSignOut={async () => {
+                  await logoutDemo();
                   router.replace("/login");
                 }}
               />
@@ -283,7 +331,12 @@ export function AdminShell({
           <div className="h-[2px] bg-gradient-to-r from-rpp-green via-rpp-green to-rpp-red/80 w-full" />
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-4">
+          {isLiveSupabase && dataError && (
+            <ErrorBanner message={dataError} onRetry={() => void refreshData()} />
+          )}
+          {isLiveSupabase && dataLoading ? <TableSkeleton rows={5} /> : children}
+        </main>
       </div>
     </div>
   );

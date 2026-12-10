@@ -15,12 +15,14 @@ export function ProfileMenuDropdown({
   email,
   fullName,
   role,
+  isDemo = false,
   onOpenSettings,
   onSignOut,
 }: {
   email: string;
   fullName: string;
   role: AdminRole;
+  isDemo?: boolean;
   onOpenSettings: () => void;
   onSignOut: () => void;
 }) {
@@ -79,7 +81,8 @@ export function ProfileMenuDropdown({
             <p className="text-[11px] text-rpp-muted truncate">{email}</p>
             <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rpp-green-soft text-rpp-green">
               <ShieldCheck className="w-3 h-3" />
-              {ROLE_LABELS[role]} (Demo)
+              {ROLE_LABELS[role]}
+              {isDemo ? " (Demo)" : ""}
             </span>
           </div>
           <div className="p-1">

@@ -11,13 +11,25 @@ import { useConfirmationModal } from "@/contexts/ConfirmationModalContext";
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { settings, setSettings, recordDemoAudit } = useAdminData();
-  const { showSuccess } = useConfirmationModal();
+  const { isLiveSupabase, settings, setSettings, recordDemoAudit, saveSettingsDb } = useAdminData();
+  const { showSuccess, showError } = useConfirmationModal();
 
   const [form, setForm] = useState(settings);
   const isDirty = JSON.stringify(form) !== JSON.stringify(settings);
 
-  const saveSettings = () => {
+  const saveSettings = async () => {
+    if (isLiveSupabase) {
+      const err = await saveSettingsDb(form);
+      if (err) {
+        showError({ title: "Settings Save Failed", message: err });
+        return;
+      }
+      showSuccess({
+        type: "settings",
+        message: "Settings saved to Supabase.",
+      });
+      return;
+    }
     setSettings({ ...form, updatedAt: "2026-12-10" });
     recordDemoAudit("SETTINGS", "site_settings", "party_config", "Updated institutional & privacy settings (Demo)");
     showSuccess({
@@ -128,7 +140,7 @@ export default function SettingsPage() {
               className="inline-flex items-center gap-1.5 px-5 py-2 rounded-md bg-rpp-green hover:bg-rpp-green-dark text-xs font-bold text-white"
             >
               <Save className="w-4 h-4" />
-              Save Settings (Demo)
+              {isLiveSupabase ? "Save Settings" : "Save Settings (Demo)"}
             </button>
           </div>
         </div>

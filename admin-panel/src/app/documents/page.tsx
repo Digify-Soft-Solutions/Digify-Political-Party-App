@@ -13,7 +13,16 @@ import { formatDocCategory } from "@/lib/formatters";
 import { ConstitutionArticleItem } from "@/types";
 
 export default function DocumentsPage() {
-  const { documents, setDocuments, articles, setArticles, recordDemoAudit } = useAdminData();
+  const {
+    isLiveSupabase,
+    documents,
+    setDocuments,
+    articles,
+    setArticles,
+    recordDemoAudit,
+    uploadAndCreateDocumentDb,
+    togglePublishDocumentDb,
+  } = useAdminData();
   const { showSuccess, showError } = useConfirmationModal();
 
   const [tab, setTab] = useState<"documents" | "constitution">("documents");
@@ -35,11 +44,21 @@ export default function DocumentsPage() {
     });
   }, [documents, category, query]);
 
-  const handleLocalPdf = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLocalPdf = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     if (f.type !== "application/pdf") {
       showError({ title: "Invalid File", message: "Only PDF files are permitted for official documents." });
+      return;
+    }
+    if (isLiveSupabase) {
+      const err = await uploadAndCreateDocumentDb(f);
+      if (err) {
+        showError({ title: "Upload Failed", message: err });
+        return;
+      }
+      setLocalPdfName(f.name);
+      showSuccess({ type: "create", message: "PDF uploaded to private-docs-drafts in Supabase Storage." });
       return;
     }
     setLocalPdfName(f.name);
@@ -64,9 +83,21 @@ export default function DocumentsPage() {
     showSuccess({ type: "create", message: "PDF selected for local draft preview (no remote upload)." });
   };
 
-  const toggleDocPublish = (docId: string) => {
+  const toggleDocPublish = async (docId: string) => {
     const target = documents.find((d) => d.id === docId);
     if (!target) return;
+    if (isLiveSupabase) {
+      const err = await togglePublishDocumentDb(target);
+      if (err) {
+        showError({ title: "Publication Failed", message: err });
+        return;
+      }
+      showSuccess({
+        type: "publish",
+        message: `${target.titleEn} ${!target.isPublished ? "published to public-docs" : "moved to drafts"}.`,
+      });
+      return;
+    }
     const next = !target.isPublished;
     setDocuments((prev) => prev.map((d) => (d.id === docId ? { ...d, isPublished: next } : d)));
     recordDemoAudit(

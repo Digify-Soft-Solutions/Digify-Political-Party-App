@@ -13,7 +13,14 @@ import { formatRole } from "@/lib/formatters";
 import { AdminRole, AdminUser } from "@/types";
 
 export default function AccessPage() {
-  const { adminUsers, setAdminUsers, recordDemoAudit } = useAdminData();
+  const {
+    isLiveSupabase,
+    adminUsers,
+    setAdminUsers,
+    recordDemoAudit,
+    updateAdminRoleDb,
+    toggleAdminActiveDb,
+  } = useAdminData();
   const { showSuccess, showError } = useConfirmationModal();
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -26,6 +33,15 @@ export default function AccessPage() {
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLiveSupabase) {
+      showError({
+        title: "Manual Provisioning Required",
+        message:
+          "Public sign-ups are disabled. Create the user in Supabase Auth -> Users, then insert their row into public.admin_users.",
+      });
+      setCreateOpen(false);
+      return;
+    }
     if (fullName.trim().length < 2 || !email.includes("@")) {
       showError({ title: "Validation Error", message: "Valid name and synthetic demo email are required." });
       return;
@@ -53,20 +69,25 @@ export default function AccessPage() {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-rpp-border-light">
           <div>
-            <h2 className="text-sm font-bold text-rpp-text">Administrative Roles (Frontend Demo)</h2>
+            <h2 className="text-sm font-bold text-rpp-text">
+              {isLiveSupabase ? "Administrative Roles" : "Administrative Roles (Frontend Demo)"}
+            </h2>
             <p className="text-xs text-rpp-muted">
-              Demonstrates Super Admin, Content Editor, and Support Admin roles. Live Supabase Auth
-              provisioning is disconnected.
+              {isLiveSupabase
+                ? "Manage active Super Admin, Content Editor, and Support Admin permissions."
+                : "Demonstrates Super Admin, Content Editor, and Support Admin roles. Live Supabase Auth provisioning is disconnected."}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-rpp-green hover:bg-rpp-green-dark text-xs font-bold text-white"
-          >
-            <Plus className="w-4 h-4" />
-            Add Demo Admin
-          </button>
+          {!isLiveSupabase && (
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-rpp-green hover:bg-rpp-green-dark text-xs font-bold text-white"
+            >
+              <Plus className="w-4 h-4" />
+              Add Demo Admin
+            </button>
+          )}
         </div>
 
         <div className="bg-white rounded border border-rpp-border overflow-hidden">
@@ -135,7 +156,16 @@ export default function AccessPage() {
                       ) : (
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
+                            if (isLiveSupabase) {
+                              const err = await toggleAdminActiveDb(u.id, true);
+                              if (err) {
+                                showError({ title: "Permission Error", message: err });
+                                return;
+                              }
+                              showSuccess({ type: "update", message: "Administrator reactivated in Supabase." });
+                              return;
+                            }
                             setAdminUsers((prev) =>
                               prev.map((x) => (x.id === u.id ? { ...x, isActive: true } : x))
                             );
@@ -188,8 +218,18 @@ export default function AccessPage() {
         consequence={`Change ${roleTarget?.user.fullName} from ${formatRole(roleTarget?.user.role || "")} to ${formatRole(roleTarget?.nextRole || "")}?`}
         confirmLabel="Update Role"
         onCancel={() => setRoleTarget(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (!roleTarget) return;
+          if (isLiveSupabase) {
+            const err = await updateAdminRoleDb(roleTarget.user.id, roleTarget.nextRole);
+            if (err) {
+              showError({ title: "Role Update Blocked", message: err });
+              return;
+            }
+            setRoleTarget(null);
+            showSuccess({ type: "update", message: "Administrator role updated in Supabase." });
+            return;
+          }
           setAdminUsers((prev) =>
             prev.map((u) => (u.id === roleTarget.user.id ? { ...u, role: roleTarget.nextRole } : u))
           );
@@ -211,8 +251,18 @@ export default function AccessPage() {
         consequence="Deactivated administrators immediately lose access in production RLS policies."
         requireTypedDelete={false}
         onCancel={() => setDeactivateTarget(null)}
-        onConfirm={(reason) => {
+        onConfirm={async (reason) => {
           if (!deactivateTarget) return;
+          if (isLiveSupabase) {
+            const err = await toggleAdminActiveDb(deactivateTarget.id, false);
+            if (err) {
+              showError({ title: "Deactivation Blocked", message: err });
+              return;
+            }
+            setDeactivateTarget(null);
+            showSuccess({ type: "archive", message: "Administrator deactivated in Supabase." });
+            return;
+          }
           setAdminUsers((prev) =>
             prev.map((u) => (u.id === deactivateTarget.id ? { ...u, isActive: false } : u))
           );

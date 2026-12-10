@@ -20,11 +20,11 @@ import { prefersReducedMotion } from "@/lib/gsap";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginDemo } = useAdminData();
+  const { isLiveSupabase, loginWithPassword } = useAdminData();
   const { pushToast } = useToast();
 
-  const [email, setEmail] = useState("superadmin.demo@rpp-dev.example");
-  const [password, setPassword] = useState("DemoAdmin@2026");
+  const [email, setEmail] = useState(isLiveSupabase ? "" : "superadmin.demo@rpp-dev.example");
+  const [password, setPassword] = useState(isLiveSupabase ? "" : "DemoAdmin@2026");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -62,14 +62,24 @@ export default function LoginPage() {
       setError("Password must be at least 6 characters.");
       return;
     }
-    if (!isDemoAuthAllowed()) {
+    if (!isLiveSupabase && !isDemoAuthAllowed()) {
       setError("Demonstration sign-in is disabled in this environment.");
       return;
     }
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 320));
-    loginDemo(trimmedEmail, "super_admin");
-    pushToast("Demo Sign-In Active", "Signed in to development demonstration session.", "info");
+    const res = await loginWithPassword(trimmedEmail, password);
+    if (!res.ok) {
+      setSubmitting(false);
+      setError(res.error || "Sign-in failed.");
+      return;
+    }
+    pushToast(
+      isLiveSupabase ? "Signed In" : "Demo Sign-In Active",
+      isLiveSupabase
+        ? "Authenticated via Supabase Auth."
+        : "Signed in to development demonstration session.",
+      "info"
+    );
     router.replace("/dashboard");
   };
 
@@ -155,13 +165,15 @@ export default function LoginPage() {
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-rpp-green-soft text-rpp-green border border-emerald-200">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    Demo Sign-In (Simulated)
+                    {isLiveSupabase ? "Supabase Auth (Live)" : "Demo Sign-In (Simulated)"}
                   </div>
                   <h2 className="text-lg font-extrabold text-rpp-text pt-1">
                     Administrator Sign In
                   </h2>
                   <p className="text-xs text-rpp-muted">
-                    Use the prefilled development account to preview the console.
+                    {isLiveSupabase
+                      ? "Sign in with your authorized administrator email and password."
+                      : "Use the prefilled development account to preview the console."}
                   </p>
                 </div>
 

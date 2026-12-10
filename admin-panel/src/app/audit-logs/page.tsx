@@ -43,8 +43,8 @@ export default function AuditLogsPage() {
         <div className="rounded-xl border border-rpp-border-light bg-white px-4 py-2.5 flex items-center gap-2 text-xs text-rpp-muted">
           <Shield className="w-4 h-4 text-rpp-green shrink-0" />
           <span>
-            <strong className="text-rpp-text">Immutable Audit Log Preview:</strong> Production
-            entries are written via server-side PostgreSQL triggers and cannot be altered.
+            <strong className="text-rpp-text">Immutable Audit Log:</strong> Entries are written
+            automatically via server-side PostgreSQL triggers and cannot be altered by clients.
           </span>
         </div>
 

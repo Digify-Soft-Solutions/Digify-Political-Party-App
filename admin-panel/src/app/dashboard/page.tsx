@@ -20,7 +20,16 @@ import { useAdminData } from "@/contexts/AdminDataContext";
 import { animateCardStagger } from "@/lib/gsap";
 
 export default function DashboardPage() {
-  const { announcements, banners, documents, articles, issues, auditLogs } = useAdminData();
+  const {
+    isLiveSupabase,
+    dataError,
+    announcements,
+    banners,
+    documents,
+    articles,
+    issues,
+    auditLogs,
+  } = useAdminData();
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,7 +63,7 @@ export default function DashboardPage() {
     {
       label: "Official Documents",
       value: publishedDocs,
-      sub: `${documents.length} files • ${completeArticles}/${articles.length} sample articles`,
+      sub: `${documents.length} files • ${completeArticles}/${articles.length} verified articles`,
       href: "/documents",
       icon: <FileText className="w-4 h-4 text-rpp-green" />,
       toneBg: "bg-rpp-green-soft border-emerald-200",
@@ -295,11 +304,31 @@ export default function DashboardPage() {
             </div>
 
             <div className="rounded border border-rpp-border bg-white px-4 py-3 flex items-start gap-2.5">
-              <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <ShieldAlert
+                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                  isLiveSupabase && !dataError ? "text-rpp-green" : "text-amber-600"
+                }`}
+              />
               <div className="text-[11px] text-rpp-muted leading-relaxed">
-                <span className="font-bold text-rpp-text">Development Notice:</span> Synthetic demo
-                data is active; Supabase Auth & remote PostgreSQL remain disconnected. Member
-                enrolment, 7-level hierarchy, and fund ledgers are deferred for client approval.
+                {isLiveSupabase ? (
+                  dataError ? (
+                    <>
+                      <span className="font-bold text-rpp-text">Connection Notice:</span> Unable
+                      to verify all database tables. Use Retry above to reconnect.
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-bold text-rpp-text">System Status:</span> Connected to
+                      Supabase PostgreSQL &amp; Storage with Row Level Security active. Deferred
+                      modules remain excluded.
+                    </>
+                  )
+                ) : (
+                  <>
+                    <span className="font-bold text-rpp-text">Development Notice:</span> Synthetic
+                    demo data is active; Supabase Auth &amp; remote PostgreSQL remain disconnected.
+                  </>
+                )}
               </div>
             </div>
           </div>

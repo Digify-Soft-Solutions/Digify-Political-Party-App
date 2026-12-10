@@ -18,7 +18,14 @@ import { matchesDateFilter } from "@/lib/formatters";
 import { AnnouncementItem, PublishStatus } from "@/types";
 
 export default function AnnouncementsPage() {
-  const { announcements, setAnnouncements, recordDemoAudit } = useAdminData();
+  const {
+    isLiveSupabase,
+    announcements,
+    setAnnouncements,
+    recordDemoAudit,
+    saveAnnouncementDb,
+    deleteAnnouncementDb,
+  } = useAdminData();
   const { showSuccess, showError } = useConfirmationModal();
 
   const [query, setQuery] = useState("");
@@ -90,9 +97,38 @@ export default function AnnouncementsPage() {
     setReviewOpen(true);
   };
 
-  const handleSaveConfirmed = () => {
+  const handleSaveConfirmed = async () => {
     setReviewOpen(false);
     const today = "2026-12-10";
+    if (isLiveSupabase) {
+      const existing = editingId ? announcements.find((a) => a.id === editingId) : undefined;
+      const err = await saveAnnouncementDb(
+        {
+          id: editingId || "",
+          titleHi,
+          titleEn,
+          summaryHi,
+          summaryEn,
+          tagHi,
+          tagEn,
+          status: existing?.status || "draft",
+          publishedAt: existing?.publishedAt || null,
+          updatedAt: today,
+        },
+        !editingId
+      );
+      if (err) {
+        showError({ title: "Database Error", message: err });
+        return;
+      }
+      setFormOpen(false);
+      showSuccess({
+        type: editingId ? "update" : "create",
+        message: editingId ? "Announcement updated in Supabase." : "Draft announcement saved to Supabase.",
+      });
+      return;
+    }
+
     if (editingId) {
       setAnnouncements((prev) =>
         prev.map((a) =>
@@ -124,10 +160,26 @@ export default function AnnouncementsPage() {
     setFormOpen(false);
   };
 
-  const handleTogglePublish = () => {
+  const handleTogglePublish = async () => {
     if (!publishTarget) return;
     const nextStatus: PublishStatus =
       publishTarget.status === "published" ? "archived" : "published";
+    if (isLiveSupabase) {
+      const err = await saveAnnouncementDb(
+        { ...publishTarget, status: nextStatus },
+        false
+      );
+      if (err) {
+        showError({ title: "Database Error", message: err });
+        return;
+      }
+      setPublishTarget(null);
+      showSuccess({
+        type: nextStatus === "published" ? "publish" : "archive",
+        message: `Announcement status updated to ${nextStatus} in Supabase.`,
+      });
+      return;
+    }
     setAnnouncements((prev) =>
       prev.map((a) =>
         a.id === publishTarget.id
@@ -463,8 +515,18 @@ export default function AnnouncementsPage() {
         title="Delete Announcement"
         entityName={deleteTarget?.titleEn || ""}
         onCancel={() => setDeleteTarget(null)}
-        onConfirm={(reason) => {
+        onConfirm={async (reason) => {
           if (!deleteTarget) return;
+          if (isLiveSupabase) {
+            const err = await deleteAnnouncementDb(deleteTarget.id);
+            if (err) {
+              showError({ title: "Delete Blocked", message: err });
+              return;
+            }
+            setDeleteTarget(null);
+            showSuccess({ type: "delete", message: "Announcement deleted from Supabase." });
+            return;
+          }
           setAnnouncements((prev) => prev.filter((a) => a.id !== deleteTarget.id));
           recordDemoAudit("DELETE", "announcements", deleteTarget.id, `Deleted announcement (${reason})`);
           setDeleteTarget(null);

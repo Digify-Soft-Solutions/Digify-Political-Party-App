@@ -14,7 +14,14 @@ import { formatIssueStatus, formatPlatform } from "@/lib/formatters";
 import { IssuePlatform, IssueSeverity, IssueStatus, TechnicalIssueItem } from "@/types";
 
 export default function TechnicalIssuesPage() {
-  const { issues, setIssues, recordDemoAudit } = useAdminData();
+  const {
+    isLiveSupabase,
+    issues,
+    setIssues,
+    recordDemoAudit,
+    createIssueDb,
+    updateIssueStatusDb,
+  } = useAdminData();
   const { showSuccess, showError } = useConfirmationModal();
 
   const [query, setQuery] = useState("");
@@ -44,7 +51,7 @@ export default function TechnicalIssuesPage() {
 
   const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
-  const handleCreate = (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (title.trim().length < 4) {
       showError({ title: "Validation Error", message: "Please provide a descriptive issue title." });
@@ -63,6 +70,18 @@ export default function TechnicalIssuesPage() {
       createdAt: "2026-12-10",
       updatedAt: "2026-12-10",
     };
+    if (isLiveSupabase) {
+      const err = await createIssueDb(item);
+      if (err) {
+        showError({ title: "Database Error", message: err });
+        return;
+      }
+      setCreateOpen(false);
+      setTitle("");
+      setDescription("");
+      showSuccess({ type: "create", message: "Technical issue saved to Supabase." });
+      return;
+    }
     setIssues((prev) => [item, ...prev]);
     recordDemoAudit("CREATE", "technical_issues", id, `Created technical issue: ${item.title}`);
     setCreateOpen(false);
@@ -300,7 +319,21 @@ export default function TechnicalIssuesPage() {
               label="Update Status"
               ariaLabel="Update issue status"
               value={selectedIssue.status}
-              onChange={(nextStatus) => {
+              onChange={async (nextStatus) => {
+                if (isLiveSupabase) {
+                  const err = await updateIssueStatusDb(
+                    selectedIssue.id,
+                    nextStatus,
+                    selectedIssue.assignedNote
+                  );
+                  if (err) {
+                    showError({ title: "Permission / Update Error", message: err });
+                    return;
+                  }
+                  setSelectedIssue(null);
+                  showSuccess({ type: "update", message: `Issue marked ${formatIssueStatus(nextStatus)} in Supabase.` });
+                  return;
+                }
                 setIssues((prev) =>
                   prev.map((i) => (i.id === selectedIssue.id ? { ...i, status: nextStatus, updatedAt: "2026-12-10" } : i))
                 );

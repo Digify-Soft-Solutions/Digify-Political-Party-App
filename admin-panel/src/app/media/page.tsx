@@ -9,10 +9,12 @@ import { DeleteConfirmationModal, PublishConfirmationModal } from "@/components/
 import { AccessibleModalFrame } from "@/components/modals/CentralConfirmationModal";
 import { useAdminData } from "@/contexts/AdminDataContext";
 import { useConfirmationModal } from "@/contexts/ConfirmationModalContext";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { dbUploadPrivateDraft } from "@/lib/supabase/dataService";
 import { HeroBannerItem } from "@/types";
 
 export default function MediaBannersPage() {
-  const { banners, setBanners, recordDemoAudit } = useAdminData();
+  const { isLiveSupabase, banners, setBanners, recordDemoAudit, refreshData } = useAdminData();
   const { showSuccess, showError } = useConfirmationModal();
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -20,6 +22,7 @@ export default function MediaBannersPage() {
   const [titleHi, setTitleHi] = useState("");
   const [tagEn, setTagEn] = useState("CAMPAIGN");
   const [previewUrl, setPreviewUrl] = useState("/assets/images/banner_1_unity.jpg");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const blobUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -53,6 +56,7 @@ export default function MediaBannersPage() {
     }
     const url = URL.createObjectURL(file);
     blobUrlsRef.current.push(url);
+    setSelectedFile(file);
     setPreviewUrl(url);
   };
 
@@ -61,13 +65,52 @@ export default function MediaBannersPage() {
       URL.revokeObjectURL(previewUrl);
       setPreviewUrl("/assets/images/banner_1_unity.jpg");
     }
+    setSelectedFile(null);
     setCreateOpen(false);
   };
 
-  const handleCreate = (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (titleEn.trim().length < 3) {
       showError({ title: "Validation Error", message: "Banner title is required." });
+      return;
+    }
+    if (isLiveSupabase) {
+      const supabase = createSupabaseBrowserClient();
+      let imagePath = "default_banner.jpg";
+      if (selectedFile) {
+        const { path, error: upErr } = await dbUploadPrivateDraft(
+          supabase,
+          "private-media-drafts",
+          selectedFile
+        );
+        if (upErr) {
+          showError({ title: "Image Upload Failed", message: upErr });
+          return;
+        }
+        imagePath = path;
+      }
+      const { error: dbErr } = await supabase.from("hero_banners").insert({
+        tag_hi: tagEn,
+        tag_en: tagEn,
+        title_hi: titleHi || titleEn,
+        title_en: titleEn,
+        subtitle_hi: "",
+        subtitle_en: "",
+        image_bucket: "private-media-drafts",
+        image_path: imagePath,
+        sort_order: banners.length + 1,
+        is_active: false,
+      });
+      if (dbErr) {
+        showError({ title: "Database Error", message: dbErr.message });
+        return;
+      }
+      await refreshData();
+      closeCreateModal();
+      setTitleEn("");
+      setTitleHi("");
+      showSuccess({ type: "create", message: "Draft banner uploaded to private-media-drafts." });
       return;
     }
     const id = `ban-demo-${Date.now().toString().slice(-4)}`;
