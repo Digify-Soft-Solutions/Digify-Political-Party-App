@@ -1,7 +1,6 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { formatNowIstTimestamp } from "@/lib/formatters";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
@@ -13,7 +12,6 @@ import {
   AdminRole,
   AdminUser,
   AnnouncementItem,
-  AuditLogItem,
   ConstitutionArticleItem,
   HeroBannerItem,
   IssueStatus,
@@ -25,7 +23,6 @@ import {
 import {
   INITIAL_ADMIN_USERS,
   INITIAL_ANNOUNCEMENTS,
-  INITIAL_AUDIT_LOGS,
   INITIAL_BANNERS,
   INITIAL_CONSTITUTION_ARTICLES,
   INITIAL_DOCUMENTS,
@@ -74,13 +71,6 @@ interface AdminDataContextValue {
   setIssues: React.Dispatch<React.SetStateAction<TechnicalIssueItem[]>>;
   adminUsers: AdminUser[];
   setAdminUsers: React.Dispatch<React.SetStateAction<AdminUser[]>>;
-  auditLogs: AuditLogItem[];
-  recordDemoAudit: (
-    action: AuditLogItem["action"],
-    entityTable: string,
-    entityId: string,
-    summary: string
-  ) => void;
   settings: SiteSettingsState;
   setSettings: React.Dispatch<React.SetStateAction<SiteSettingsState>>;
   saveAnnouncementDb: (item: AnnouncementItem, isNew: boolean) => Promise<string | null>;
@@ -125,9 +115,6 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>(
     isLiveSupabase ? [] : INITIAL_ADMIN_USERS
   );
-  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>(
-    isLiveSupabase ? [] : INITIAL_AUDIT_LOGS
-  );
   const [settings, setSettings] = useState<SiteSettingsState>(INITIAL_SITE_SETTINGS);
 
   const refreshData = useCallback(async () => {
@@ -144,7 +131,6 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       setLeadership(loaded.leadership);
       setIssues(loaded.issues);
       setAdminUsers(loaded.adminUsers);
-      setAuditLogs(loaded.auditLogs);
       setSettings(loaded.settings);
       if (loaded.errors.length > 0) {
         setDataError(`Database query issue: ${loaded.errors[0]}`);
@@ -284,7 +270,6 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       setLeadership([]);
       setIssues([]);
       setAdminUsers([]);
-      setAuditLogs([]);
     }
     setSessionUser(null);
     try {
@@ -292,26 +277,6 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-  };
-
-  const recordDemoAudit = (
-    action: AuditLogItem["action"],
-    entityTable: string,
-    entityId: string,
-    summary: string
-  ) => {
-    if (isLiveSupabase) return; // Server triggers handle real audit logs
-    const entry: AuditLogItem = {
-      id: `aud-demo-${Date.now().toString().slice(-5)}`,
-      actorEmail: sessionUser?.email || "superadmin.demo@rpp-dev.example",
-      actorRole: sessionUser?.role || "super_admin",
-      action,
-      entityTable,
-      entityId,
-      summary,
-      createdAt: formatNowIstTimestamp(),
-    };
-    setAuditLogs((prev) => [entry, ...prev]);
   };
 
   const saveAnnouncementDb = async (
@@ -404,12 +369,6 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
         await supabase.storage.from("public-docs").remove([doc.fileName]);
         return dbErr.message;
       }
-      await supabase.rpc("log_storage_publication", {
-        p_action: "PUBLISH_ASSET",
-        p_public_bucket: "public-docs",
-        p_public_path: doc.fileName,
-        p_draft_source: `${doc.bucket}/${doc.fileName}`,
-      });
     } else {
       const { error: dbErr } = await supabase
         .from("official_documents")
@@ -422,12 +381,6 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
         .eq("id", doc.id);
       if (dbErr) return dbErr.message;
       await supabase.storage.from("public-docs").remove([doc.fileName]);
-      await supabase.rpc("log_storage_publication", {
-        p_action: "UNPUBLISH_ASSET",
-        p_public_bucket: "public-docs",
-        p_public_path: doc.fileName,
-        p_draft_source: null,
-      });
     }
 
     await refreshData();
@@ -541,8 +494,6 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
         setIssues,
         adminUsers,
         setAdminUsers,
-        auditLogs,
-        recordDemoAudit,
         settings,
         setSettings,
         saveAnnouncementDb,

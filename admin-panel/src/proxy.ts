@@ -10,7 +10,6 @@ const PROTECTED_PREFIXES = [
   "/leadership",
   "/issues",
   "/access",
-  "/audit-logs",
   "/settings",
 ];
 

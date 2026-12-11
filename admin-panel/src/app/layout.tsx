@@ -20,8 +20,16 @@ const devanagari = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "RPP Akhand Bharat — Admin Console (Dev Demo)",
+  title: "RPP Akhand Bharat — Admin Console",
   description: "Administrative management portal for Rashtriya Parivartan Party (Akhand Bharat).",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -14,7 +14,7 @@ import { dbUploadPrivateDraft } from "@/lib/supabase/dataService";
 import { HeroBannerItem } from "@/types";
 
 export default function MediaBannersPage() {
-  const { isLiveSupabase, banners, setBanners, recordDemoAudit, refreshData } = useAdminData();
+  const { isLiveSupabase, banners, setBanners, refreshData } = useAdminData();
   const { showSuccess, showError } = useConfirmationModal();
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -41,7 +41,6 @@ export default function MediaBannersPage() {
     if (targetIdx < 0 || targetIdx >= next.length) return;
     [next[index], next[targetIdx]] = [next[targetIdx], next[index]];
     setBanners(next.map((b, i) => ({ ...b, sortOrder: i + 1 })));
-    recordDemoAudit("UPDATE", "hero_banners", next[targetIdx].id, "Reordered Hero banner sequence");
   };
 
   const handleLocalFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -129,7 +128,6 @@ export default function MediaBannersPage() {
       updatedAt: "2026-12-10",
     };
     setBanners((prev) => [...prev, item]);
-    recordDemoAudit("CREATE", "hero_banners", id, `Created draft banner: ${titleEn}`);
     setCreateOpen(false);
     setTitleEn("");
     setTitleHi("");
@@ -303,12 +301,6 @@ export default function MediaBannersPage() {
                 : b
             )
           );
-          recordDemoAudit(
-            nextActive ? "PUBLISH" : "ARCHIVE",
-            "hero_banners",
-            publishTarget.id,
-            `${nextActive ? "Published" : "Unpublished"} banner: ${publishTarget.titleEn}`
-          );
           setPublishTarget(null);
           showSuccess({ type: "publish", message: "Banner visibility updated in demo store." });
         }}
@@ -319,10 +311,9 @@ export default function MediaBannersPage() {
         title="Delete Banner"
         entityName={deleteTarget?.titleEn || ""}
         onCancel={() => setDeleteTarget(null)}
-        onConfirm={(reason) => {
+        onConfirm={() => {
           if (!deleteTarget) return;
           setBanners((prev) => prev.filter((b) => b.id !== deleteTarget.id));
-          recordDemoAudit("DELETE", "hero_banners", deleteTarget.id, `Deleted banner (${reason})`);
           setDeleteTarget(null);
           showSuccess({ type: "delete", message: "Banner removed from local demo store." });
         }}

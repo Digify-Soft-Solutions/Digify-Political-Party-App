@@ -13,7 +13,7 @@ import { formatVertical } from "@/lib/formatters";
 import { LeadershipRecord } from "@/types";
 
 export default function LeadershipPage() {
-  const { leadership, setLeadership, settings, recordDemoAudit } = useAdminData();
+  const { leadership, setLeadership, settings } = useAdminData();
   const { showSuccess } = useConfirmationModal();
 
   const [editing, setEditing] = useState<LeadershipRecord | null>(null);
@@ -176,7 +176,6 @@ export default function LeadershipPage() {
                       : l
                   )
                 );
-                recordDemoAudit("UPDATE", "leadership_directory", editing.id, `Updated ${editing.designationEn}`);
                 setEditing(null);
                 showSuccess({ type: "update", message: "Leadership record updated locally." });
               }}
@@ -199,7 +198,6 @@ export default function LeadershipPage() {
           setLeadership((prev) =>
             prev.map((l) => (l.id === publishTarget.id ? { ...l, isPublished: !l.isPublished } : l))
           );
-          recordDemoAudit("PUBLISH", "leadership_directory", publishTarget.id, `Toggled visibility for ${publishTarget.designationEn}`);
           setPublishTarget(null);
           showSuccess({ type: "publish", message: "Leadership visibility updated (Demo)." });
         }}

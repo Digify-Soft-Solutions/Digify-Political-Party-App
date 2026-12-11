@@ -22,7 +22,6 @@ export default function AnnouncementsPage() {
     isLiveSupabase,
     announcements,
     setAnnouncements,
-    recordDemoAudit,
     saveAnnouncementDb,
     deleteAnnouncementDb,
   } = useAdminData();
@@ -137,7 +136,6 @@ export default function AnnouncementsPage() {
             : a
         )
       );
-      recordDemoAudit("UPDATE", "announcements", editingId, `Updated announcement: ${titleEn}`);
       showSuccess({ type: "update", message: "Announcement updated in local demonstration store." });
     } else {
       const id = `ann-demo-${Date.now().toString().slice(-4)}`;
@@ -154,7 +152,6 @@ export default function AnnouncementsPage() {
         updatedAt: today,
       };
       setAnnouncements((prev) => [created, ...prev]);
-      recordDemoAudit("CREATE", "announcements", id, `Created draft announcement: ${titleEn}`);
       showSuccess({ type: "create", message: "Draft announcement created locally." });
     }
     setFormOpen(false);
@@ -191,12 +188,6 @@ export default function AnnouncementsPage() {
             }
           : a
       )
-    );
-    recordDemoAudit(
-      nextStatus === "published" ? "PUBLISH" : "ARCHIVE",
-      "announcements",
-      publishTarget.id,
-      `${nextStatus === "published" ? "Published" : "Archived"} announcement: ${publishTarget.titleEn}`
     );
     setPublishTarget(null);
     showSuccess({
@@ -515,7 +506,7 @@ export default function AnnouncementsPage() {
         title="Delete Announcement"
         entityName={deleteTarget?.titleEn || ""}
         onCancel={() => setDeleteTarget(null)}
-        onConfirm={async (reason) => {
+        onConfirm={async () => {
           if (!deleteTarget) return;
           if (isLiveSupabase) {
             const err = await deleteAnnouncementDb(deleteTarget.id);
@@ -524,11 +515,10 @@ export default function AnnouncementsPage() {
               return;
             }
             setDeleteTarget(null);
-            showSuccess({ type: "delete", message: "Announcement deleted from Supabase." });
+            showSuccess({ type: "delete", message: "Announcement deleted." });
             return;
           }
           setAnnouncements((prev) => prev.filter((a) => a.id !== deleteTarget.id));
-          recordDemoAudit("DELETE", "announcements", deleteTarget.id, `Deleted announcement (${reason})`);
           setDeleteTarget(null);
           showSuccess({ type: "delete", message: "Announcement removed from local demo state." });
         }}

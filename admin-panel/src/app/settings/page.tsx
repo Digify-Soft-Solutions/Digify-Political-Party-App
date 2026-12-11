@@ -11,7 +11,7 @@ import { useConfirmationModal } from "@/contexts/ConfirmationModalContext";
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { isLiveSupabase, settings, setSettings, recordDemoAudit, saveSettingsDb } = useAdminData();
+  const { isLiveSupabase, settings, setSettings, saveSettingsDb } = useAdminData();
   const { showSuccess, showError } = useConfirmationModal();
 
   const [form, setForm] = useState(settings);
@@ -31,7 +31,6 @@ export default function SettingsPage() {
       return;
     }
     setSettings({ ...form, updatedAt: "2026-12-10" });
-    recordDemoAudit("SETTINGS", "site_settings", "party_config", "Updated institutional & privacy settings (Demo)");
     showSuccess({
       type: "settings",
       message: "Settings updated locally. Unapproved legal text remains in draft state.",

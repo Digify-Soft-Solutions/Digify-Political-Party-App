@@ -17,7 +17,6 @@ export default function AccessPage() {
     isLiveSupabase,
     adminUsers,
     setAdminUsers,
-    recordDemoAudit,
     updateAdminRoleDb,
     toggleAdminActiveDb,
   } = useAdminData();
@@ -57,7 +56,6 @@ export default function AccessPage() {
       createdAt: "2026-12-10",
     };
     setAdminUsers((prev) => [newUser, ...prev]);
-    recordDemoAudit("CREATE", "admin_users", id, `Added demo admin account (${role})`);
     setCreateOpen(false);
     setFullName("");
     setEmail("");
@@ -169,7 +167,6 @@ export default function AccessPage() {
                             setAdminUsers((prev) =>
                               prev.map((x) => (x.id === u.id ? { ...x, isActive: true } : x))
                             );
-                            recordDemoAudit("ROLE_CHANGE", "admin_users", u.id, `Reactivated demo admin ${u.email}`);
                             showSuccess({ type: "update", message: "Demo admin reactivated." });
                           }}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-rpp-border text-rpp-green text-[11px] font-semibold hover:bg-rpp-green-soft"
@@ -233,12 +230,6 @@ export default function AccessPage() {
           setAdminUsers((prev) =>
             prev.map((u) => (u.id === roleTarget.user.id ? { ...u, role: roleTarget.nextRole } : u))
           );
-          recordDemoAudit(
-            "ROLE_CHANGE",
-            "admin_users",
-            roleTarget.user.id,
-            `Changed role for ${roleTarget.user.email} to ${roleTarget.nextRole}`
-          );
           setRoleTarget(null);
           showSuccess({ type: "update", message: "Administrator role updated in local demo store." });
         }}
@@ -251,7 +242,7 @@ export default function AccessPage() {
         consequence="Deactivated administrators immediately lose access in production RLS policies."
         requireTypedDelete={false}
         onCancel={() => setDeactivateTarget(null)}
-        onConfirm={async (reason) => {
+        onConfirm={async () => {
           if (!deactivateTarget) return;
           if (isLiveSupabase) {
             const err = await toggleAdminActiveDb(deactivateTarget.id, false);
@@ -260,13 +251,12 @@ export default function AccessPage() {
               return;
             }
             setDeactivateTarget(null);
-            showSuccess({ type: "archive", message: "Administrator deactivated in Supabase." });
+            showSuccess({ type: "archive", message: "Administrator deactivated." });
             return;
           }
           setAdminUsers((prev) =>
             prev.map((u) => (u.id === deactivateTarget.id ? { ...u, isActive: false } : u))
           );
-          recordDemoAudit("ROLE_CHANGE", "admin_users", deactivateTarget.id, `Deactivated ${deactivateTarget.email}: ${reason}`);
           setDeactivateTarget(null);
           showSuccess({ type: "archive", message: "Demo administrator deactivated." });
         }}

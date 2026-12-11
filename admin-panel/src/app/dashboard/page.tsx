@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Calendar,
   FileText,
-  History,
   Image as ImageIcon,
   Layers,
   Megaphone,
@@ -15,7 +14,6 @@ import {
   Wrench,
 } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
-import { StatusBadge } from "@/components/common/UiPrimitives";
 import { useAdminData } from "@/contexts/AdminDataContext";
 import { animateCardStagger } from "@/lib/gsap";
 
@@ -28,7 +26,6 @@ export default function DashboardPage() {
     documents,
     articles,
     issues,
-    auditLogs,
   } = useAdminData();
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -167,54 +164,10 @@ export default function DashboardPage() {
           ))}
         </section>
 
-        {/* Main Content Grid: Activity + Publishing Summary + Quick Actions */}
+        {/* Main Content Grid: Public Content Overview + Quick Actions */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Column: Recent Activity + Content Breakdown */}
-          <div className="lg:col-span-7 space-y-5">
-            <div
-              data-gsap-card
-              className="bg-white rounded border border-rpp-border overflow-hidden"
-            >
-              <div className="px-4 py-3 border-b border-rpp-border-light flex items-center justify-between bg-slate-50/60">
-                <div className="flex items-center gap-2">
-                  <History className="w-4 h-4 text-rpp-green" />
-                  <h2 className="text-xs sm:text-sm font-bold text-rpp-text">
-                    Recent Administrative Activity
-                  </h2>
-                </div>
-                <Link
-                  href="/audit-logs"
-                  className="text-xs font-bold text-rpp-green hover:underline inline-flex items-center gap-1"
-                >
-                  View All
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-              <div className="divide-y divide-rpp-border-light">
-                {auditLogs.slice(0, 5).map((log) => (
-                  <div
-                    key={log.id}
-                    className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-rpp-text truncate">{log.summary}</p>
-                      <p className="text-[11px] text-rpp-muted mt-0.5 truncate">
-                        {log.actorEmail}
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <StatusBadge
-                        label={log.action}
-                        tone={log.action === "DELETE" ? "red" : "green"}
-                      />
-                      <div className="text-[10px] font-mono text-rpp-muted mt-1">{log.createdAt}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Compact Public Content Readiness Summary */}
+          {/* Left Column: Content Breakdown */}
+          <div className="lg:col-span-6">
             <div
               data-gsap-card
               className="bg-white rounded border border-rpp-border overflow-hidden"
@@ -222,16 +175,16 @@ export default function DashboardPage() {
               <div className="px-4 py-3 border-b border-rpp-border-light flex items-center gap-2 bg-slate-50/60">
                 <Layers className="w-4 h-4 text-rpp-green" />
                 <h2 className="text-xs sm:text-sm font-bold text-rpp-text">
-                  Public Content Availability
+                  Public Content Overview
                 </h2>
               </div>
               <div className="divide-y divide-rpp-border-light">
                 {contentBreakdown.map((item) => {
                   const pct = item.total > 0 ? Math.round((item.published / item.total) * 100) : 0;
                   return (
-                    <div key={item.label} className="px-4 py-2.5 flex items-center gap-4">
+                    <div key={item.label} className="px-4 py-3 flex items-center gap-4">
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between text-xs mb-1">
+                        <div className="flex items-center justify-between text-xs mb-1.5">
                           <span className="font-bold text-rpp-text">{item.label}</span>
                           <span className="text-[11px] text-rpp-muted">{item.note}</span>
                         </div>
@@ -252,8 +205,8 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Right Column: Quick Actions */}
-          <div data-gsap-card className="lg:col-span-5 space-y-4">
+          {/* Right Column: Quick Actions + Status */}
+          <div data-gsap-card className="lg:col-span-6 space-y-4">
             <div className="bg-white rounded border border-rpp-border overflow-hidden">
               <div className="px-4 py-3 border-b border-rpp-border-light bg-slate-50/60">
                 <h2 className="text-xs sm:text-sm font-bold text-rpp-text">Quick Administrative Actions</h2>
@@ -313,20 +266,19 @@ export default function DashboardPage() {
                 {isLiveSupabase ? (
                   dataError ? (
                     <>
-                      <span className="font-bold text-rpp-text">Connection Notice:</span> Unable
-                      to verify all database tables. Use Retry above to reconnect.
+                      <span className="font-bold text-rpp-text">Connection unavailable:</span> Unable
+                      to load all records right now. Use Retry above to try again.
                     </>
                   ) : (
                     <>
-                      <span className="font-bold text-rpp-text">System Status:</span> Connected to
-                      Supabase PostgreSQL &amp; Storage with Row Level Security active. Deferred
-                      modules remain excluded.
+                      <span className="font-bold text-rpp-text">Connected:</span> Live content and
+                      settings are synced and ready to manage.
                     </>
                   )
                 ) : (
                   <>
-                    <span className="font-bold text-rpp-text">Development Notice:</span> Synthetic
-                    demo data is active; Supabase Auth &amp; remote PostgreSQL remain disconnected.
+                    <span className="font-bold text-rpp-text">Demo Mode:</span> Showing local
+                    preview data only.
                   </>
                 )}
               </div>

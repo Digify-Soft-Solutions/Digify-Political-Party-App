@@ -8,7 +8,6 @@ import gsap from "gsap";
 import {
   ChevronRight,
   FileText,
-  History,
   Image as ImageIcon,
   LayoutDashboard,
   Megaphone,
@@ -52,7 +51,6 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/issues", label: "Technical Issues", icon: <Wrench className="w-4 h-4" /> },
       { href: "/access", label: "Users & Access", icon: <Shield className="w-4 h-4" /> },
-      { href: "/audit-logs", label: "Audit Logs", icon: <History className="w-4 h-4" /> },
       { href: "/settings", label: "Settings & Privacy", icon: <Settings className="w-4 h-4" /> },
     ],
   },
@@ -211,13 +209,13 @@ export function AdminShell({
                     }`}
                   />
                   {dataError
-                    ? "Supabase Error"
+                    ? "Connection unavailable"
                     : dataLoading
                       ? "Connecting..."
-                      : "Supabase Connected"}
+                      : "Connected"}
                 </p>
                 <p className="mt-0.5">
-                  {dataError ? "Check RLS or network and retry" : "Live PostgreSQL • RLS active"}
+                  {dataError ? "Please retry or check internet" : "System online"}
                 </p>
               </>
             ) : (
@@ -296,9 +294,9 @@ export function AdminShell({
                 title={
                   isLiveSupabase
                     ? dataError
-                      ? "Supabase connectivity issue detected"
-                      : "Connected to live Supabase PostgreSQL & Auth"
-                    : "Development demonstration mode — live Supabase disconnected"
+                      ? "Connection unavailable"
+                      : "Connected"
+                    : "Demonstration mode"
                 }
                 className="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-rpp-text border border-rpp-border-light"
               >
@@ -313,7 +311,7 @@ export function AdminShell({
                       : "bg-amber-500"
                   }`}
                 />
-                {isLiveSupabase ? (dataError ? "DB ERROR" : "SUPABASE LIVE") : "DEV DEMO"}
+                {isLiveSupabase ? (dataError ? "Connection unavailable" : "Connected") : "Demo Mode"}
               </span>
               <ProfileMenuDropdown
                 email={sessionUser.email}

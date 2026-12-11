@@ -18,7 +18,6 @@ export default function TechnicalIssuesPage() {
     isLiveSupabase,
     issues,
     setIssues,
-    recordDemoAudit,
     createIssueDb,
     updateIssueStatusDb,
   } = useAdminData();
@@ -83,7 +82,6 @@ export default function TechnicalIssuesPage() {
       return;
     }
     setIssues((prev) => [item, ...prev]);
-    recordDemoAudit("CREATE", "technical_issues", id, `Created technical issue: ${item.title}`);
     setCreateOpen(false);
     setTitle("");
     setDescription("");
@@ -337,7 +335,6 @@ export default function TechnicalIssuesPage() {
                 setIssues((prev) =>
                   prev.map((i) => (i.id === selectedIssue.id ? { ...i, status: nextStatus, updatedAt: "2026-12-10" } : i))
                 );
-                recordDemoAudit("UPDATE", "technical_issues", selectedIssue.id, `Changed issue status to ${formatIssueStatus(nextStatus)}`);
                 setSelectedIssue(null);
                 showSuccess({ type: "update", message: `Issue marked ${formatIssueStatus(nextStatus)} (Demo).` });
               }}

@@ -19,7 +19,6 @@ export default function DocumentsPage() {
     setDocuments,
     articles,
     setArticles,
-    recordDemoAudit,
     uploadAndCreateDocumentDb,
     togglePublishDocumentDb,
   } = useAdminData();
@@ -79,7 +78,6 @@ export default function DocumentsPage() {
       },
       ...prev,
     ]);
-    recordDemoAudit("CREATE", "official_documents", id, `Added local PDF draft: ${f.name}`);
     showSuccess({ type: "create", message: "PDF selected for local draft preview (no remote upload)." });
   };
 
@@ -100,12 +98,6 @@ export default function DocumentsPage() {
     }
     const next = !target.isPublished;
     setDocuments((prev) => prev.map((d) => (d.id === docId ? { ...d, isPublished: next } : d)));
-    recordDemoAudit(
-      next ? "PUBLISH" : "ARCHIVE",
-      "official_documents",
-      docId,
-      `${next ? "Published" : "Unpublished"} ${target.titleEn}`
-    );
     showSuccess({
       type: "publish",
       message: `${target.titleEn} marked as ${next ? "Published" : "Draft"} in demo store.`,
@@ -381,12 +373,6 @@ export default function DocumentsPage() {
             prev.map((a) =>
               a.id === editingArticle.id ? { ...a, bodyEn, bodyHi, updatedAt: "2026-12-10" } : a
             )
-          );
-          recordDemoAudit(
-            "UPDATE",
-            "constitution_articles",
-            editingArticle.id,
-            `Updated Article ${editingArticle.articleNumber} draft`
           );
           setReviewOpen(false);
           setEditingArticle(null);

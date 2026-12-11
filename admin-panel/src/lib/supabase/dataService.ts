@@ -3,7 +3,6 @@ import {
   AdminRole,
   AdminUser,
   AnnouncementItem,
-  AuditLogItem,
   ConstitutionArticleItem,
   HeroBannerItem,
   IssuePlatform,
@@ -33,7 +32,6 @@ export interface LoadedAdminModules {
   leadership: LeadershipRecord[];
   issues: TechnicalIssueItem[];
   adminUsers: AdminUser[];
-  auditLogs: AuditLogItem[];
   settings: SiteSettingsState;
   errors: string[];
 }
@@ -97,7 +95,6 @@ export async function fetchAllAdminModules(
     leadRes,
     issRes,
     usrRes,
-    audRes,
     setRes,
   ] = await Promise.all([
     supabase
@@ -136,11 +133,6 @@ export async function fetchAllAdminModules(
       .order("created_at", { ascending: true })
       .limit(50),
     supabase
-      .from("admin_audit_logs")
-      .select("id, actor_email, action, entity_table, entity_id, summary, created_at")
-      .order("created_at", { ascending: false })
-      .limit(100),
-    supabase
       .from("site_settings")
       .select("key, value_json, updated_at")
       .limit(30),
@@ -153,7 +145,6 @@ export async function fetchAllAdminModules(
   if (leadRes.error) errors.push(`leadership_directory: ${leadRes.error.message}`);
   if (issRes.error) errors.push(`technical_issues: ${issRes.error.message}`);
   if (usrRes.error) errors.push(`admin_users: ${usrRes.error.message}`);
-  if (audRes.error) errors.push(`admin_audit_logs: ${audRes.error.message}`);
   if (setRes.error) errors.push(`site_settings: ${setRes.error.message}`);
 
   const announcements: AnnouncementItem[] = (annRes.data ?? []).map((r) => ({
@@ -257,23 +248,6 @@ export async function fetchAllAdminModules(
     createdAt: toDateOnly(r.created_at),
   }));
 
-  const auditLogs: AuditLogItem[] = (audRes.data ?? []).map((r) => ({
-    id: r.id,
-    actorEmail: r.actor_email || "system",
-    actorRole: "super_admin",
-    action: (r.action === "INSERT"
-      ? "CREATE"
-      : r.action === "PUBLISH_ASSET"
-        ? "PUBLISH"
-        : r.action === "UNPUBLISH_ASSET"
-          ? "ARCHIVE"
-          : r.action) as AuditLogItem["action"],
-    entityTable: r.entity_table,
-    entityId: r.entity_id,
-    summary: r.summary,
-    createdAt: toIstDisplay(r.created_at),
-  }));
-
   const settings: SiteSettingsState = { ...INITIAL_SITE_SETTINGS };
   for (const row of setRes.data ?? []) {
     const val = (row.value_json ?? {}) as Record<string, string>;
@@ -306,7 +280,6 @@ export async function fetchAllAdminModules(
     leadership,
     issues,
     adminUsers,
-    auditLogs,
     settings,
     errors,
   };
