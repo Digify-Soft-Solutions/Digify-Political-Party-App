@@ -16,6 +16,7 @@ export interface AdminUser {
   id: string;
   email: string;
   fullName: string;
+  mobileNumber?: string;
   role: AdminRole;
   isActive: boolean;
   lastLoginAt: string;

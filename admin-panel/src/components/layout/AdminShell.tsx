@@ -17,7 +17,6 @@ import {
   Settings,
   Shield,
   Users,
-  Wrench,
   X,
 } from "lucide-react";
 import { useAdminData } from "@/contexts/AdminDataContext";
@@ -49,7 +48,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     group: "Administration",
     items: [
-      { href: "/issues", label: "Technical Issues", icon: <Wrench className="w-4 h-4" /> },
       { href: "/access", label: "Users & Access", icon: <Shield className="w-4 h-4" /> },
       { href: "/settings", label: "Settings & Privacy", icon: <Settings className="w-4 h-4" /> },
     ],
@@ -81,6 +79,7 @@ export function AdminShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (authHydrated && !sessionUser) {
@@ -165,7 +164,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-[100dvh] bg-rpp-bg flex">
+    <div ref={shellRef} className="min-h-[100dvh] bg-rpp-bg flex">
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 bg-white border-r border-rpp-border transition-all duration-200 ${
@@ -320,6 +319,17 @@ export function AdminShell({
                 isDemo={sessionUser.isDemo}
                 onOpenSettings={() => navigate("/settings")}
                 onSignOut={async () => {
+                  if (!prefersReducedMotion() && shellRef.current) {
+                    await new Promise<void>((resolve) => {
+                      gsap.to(shellRef.current, {
+                        opacity: 0,
+                        y: 6,
+                        duration: 0.2,
+                        ease: "power2.in",
+                        onComplete: resolve,
+                      });
+                    });
+                  }
                   await logoutDemo();
                   router.replace("/login");
                 }}

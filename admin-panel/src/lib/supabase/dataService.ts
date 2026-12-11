@@ -260,6 +260,7 @@ export async function fetchAllAdminModules(
     id: r.id,
     email: r.email,
     fullName: r.full_name,
+    mobileNumber: (r as { mobile_number?: string | null }).mobile_number ?? undefined,
     role: r.role as AdminRole,
     isActive: Boolean(r.is_active),
     lastLoginAt: toIstDisplay(r.updated_at),

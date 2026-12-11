@@ -25,7 +25,6 @@ export default function DashboardPage() {
     banners,
     documents,
     articles,
-    issues,
   } = useAdminData();
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -37,8 +36,6 @@ export default function DashboardPage() {
   const draftAnnouncements = announcements.filter((a) => a.status === "draft").length;
   const activeBanners = banners.filter((b) => b.isActive).length;
   const publishedDocs = documents.filter((d) => d.isPublished).length;
-  const openIssues = issues.filter((i) => i.status === "open" || i.status === "in_progress").length;
-  const resolvedIssues = issues.filter((i) => i.status === "resolved" || i.status === "closed").length;
   const completeArticles = articles.filter((a) => a.isCompleteFromSource).length;
 
   const todayLabel = new Date().toLocaleDateString("en-IN", {
@@ -72,14 +69,6 @@ export default function DashboardPage() {
       href: "/media",
       icon: <ImageIcon className="w-4 h-4 text-rpp-green" />,
       toneBg: "bg-rpp-green-soft border-emerald-200",
-    },
-    {
-      label: "Open Technical Issues",
-      value: openIssues,
-      sub: `${resolvedIssues} resolved • ${issues.length} total`,
-      href: "/issues",
-      icon: <Wrench className="w-4 h-4 text-rpp-red" />,
-      toneBg: "bg-rpp-red-soft border-red-200",
     },
   ];
 
@@ -123,7 +112,7 @@ export default function DashboardPage() {
               Institutional Content & Operations Summary
             </h2>
             <p className="text-xs text-rpp-muted mt-0.5">
-              Centralized overview of public content, documents, banners, and platform issues.
+              Centralized overview of public content, documents, and banners.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -142,7 +131,7 @@ export default function DashboardPage() {
         </section>
 
         {/* Compact Uniform KPI Strip */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {kpis.map((kpi) => (
             <Link
               key={kpi.label}
