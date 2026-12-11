@@ -5,6 +5,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   dbUploadPrivateDraft,
+  EMPTY_SITE_SETTINGS,
   fetchActiveAdminProfile,
   fetchAllAdminModules,
 } from "@/lib/supabase/dataService";
@@ -54,7 +55,11 @@ interface AdminDataContextValue {
   dataLoading: boolean;
   dataError: string | null;
   refreshData: () => Promise<void>;
-  loginWithPassword: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  loginWithPassword: (
+    email: string,
+    password: string,
+    captchaToken?: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   loginDemo: (email: string, role?: AdminRole) => void;
   logoutDemo: () => Promise<void>;
   announcements: AnnouncementItem[];
@@ -115,7 +120,9 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>(
     isLiveSupabase ? [] : INITIAL_ADMIN_USERS
   );
-  const [settings, setSettings] = useState<SiteSettingsState>(INITIAL_SITE_SETTINGS);
+  const [settings, setSettings] = useState<SiteSettingsState>(
+    isLiveSupabase ? EMPTY_SITE_SETTINGS : INITIAL_SITE_SETTINGS
+  );
 
   const refreshData = useCallback(async () => {
     if (!isLiveSupabase) return;
@@ -203,7 +210,8 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
 
   const loginWithPassword = async (
     email: string,
-    password: string
+    password: string,
+    captchaToken?: string
   ): Promise<{ ok: boolean; error?: string }> => {
     if (!isLiveSupabase) {
       if (!isDemoAuthAllowed()) {
@@ -217,6 +225,7 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
+      options: captchaToken ? { captchaToken } : undefined,
     });
     if (error || !data.user) {
       return { ok: false, error: error?.message || "Invalid email or password." };
@@ -270,6 +279,7 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       setLeadership([]);
       setIssues([]);
       setAdminUsers([]);
+      setSettings(EMPTY_SITE_SETTINGS);
     }
     setSessionUser(null);
     try {

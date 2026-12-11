@@ -16,7 +16,14 @@ import {
 } from "lucide-react";
 import { isDemoAuthAllowed, useAdminData } from "@/contexts/AdminDataContext";
 import { useToast } from "@/contexts/ToastContext";
+import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import { prefersReducedMotion } from "@/lib/gsap";
+
+const RAW_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+const TURNSTILE_SITE_KEY =
+  RAW_SITE_KEY && !RAW_SITE_KEY.includes("YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY_HERE")
+    ? RAW_SITE_KEY
+    : "";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,8 +33,14 @@ export default function LoginPage() {
   const [email, setEmail] = useState(isLiveSupabase ? "" : "superadmin.demo@rpp-dev.example");
   const [password, setPassword] = useState(isLiveSupabase ? "" : "DemoAdmin@2026");
   const [showPassword, setShowPassword] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const isProdMissingTurnstile =
+    isLiveSupabase && process.env.NODE_ENV === "production" && !TURNSTILE_SITE_KEY;
+  const requiresCaptcha = Boolean(TURNSTILE_SITE_KEY) || isProdMissingTurnstile;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
@@ -66,10 +79,25 @@ export default function LoginPage() {
       setError("Demonstration sign-in is disabled in this environment.");
       return;
     }
+    if (isProdMissingTurnstile) {
+      setError("Security verification is not configured for this environment.");
+      return;
+    }
+    if (requiresCaptcha && !captchaToken) {
+      setError("Please complete the security check before signing in.");
+      return;
+    }
+    if (submitting) return;
     setSubmitting(true);
-    const res = await loginWithPassword(trimmedEmail, password);
+    const res = await loginWithPassword(
+      trimmedEmail,
+      password,
+      TURNSTILE_SITE_KEY ? captchaToken : undefined
+    );
     if (!res.ok) {
       setSubmitting(false);
+      setCaptchaToken("");
+      setTurnstileResetKey((k) => k + 1);
       setError(res.error || "Sign-in failed.");
       return;
     }
@@ -96,8 +124,13 @@ export default function LoginPage() {
           <span className="text-rpp-border">|</span>
           <span>Administrative Console</span>
         </div>
-        <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-rpp-text border border-rpp-border">
-          DEV DEMO
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-rpp-text border border-rpp-border">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              isLiveSupabase ? "bg-emerald-500" : "bg-amber-500"
+            }`}
+          />
+          {isLiveSupabase ? "Connected" : "Demo Mode"}
         </span>
       </header>
 
@@ -200,8 +233,8 @@ export default function LoginPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="w-full h-10 rounded-lg border border-rpp-border pl-9 pr-3 text-xs font-medium text-rpp-text focus:outline-none focus:ring-2 focus:ring-rpp-green/20 focus:border-rpp-green transition-colors"
-                        placeholder="admin@rpp-dev.example"
-                        autoComplete="email"
+                        placeholder="Enter administrator email"
+                        autoComplete="username"
                       />
                     </div>
                   </div>
@@ -232,10 +265,30 @@ export default function LoginPage() {
                     </div>
                   </div>
 
+                  {TURNSTILE_SITE_KEY ? (
+                    <div className="pt-0.5">
+                      <TurnstileWidget
+                        siteKey={TURNSTILE_SITE_KEY}
+                        resetKey={turnstileResetKey}
+                        onToken={(token) => {
+                          setCaptchaToken(token);
+                          if (token) setError(null);
+                        }}
+                        onError={() =>
+                          setError("Security check failed to load. Please refresh and try again.")
+                        }
+                      />
+                    </div>
+                  ) : isProdMissingTurnstile ? (
+                    <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900">
+                      Security verification is required. Configure NEXT_PUBLIC_TURNSTILE_SITE_KEY.
+                    </div>
+                  ) : null}
+
                   <button
                     type="submit"
-                    disabled={submitting}
-                    className="w-full h-10 rounded-lg bg-rpp-green hover:bg-rpp-green-dark active:scale-[0.99] disabled:opacity-60 text-xs font-bold text-white transition-all"
+                    disabled={submitting || (requiresCaptcha && !captchaToken)}
+                    className="w-full h-10 rounded-lg bg-rpp-green hover:bg-rpp-green-dark active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-xs font-bold text-white transition-all"
                   >
                     {submitting ? "Signing in..." : "Enter Admin Console"}
                   </button>
@@ -248,7 +301,11 @@ export default function LoginPage() {
 
       <footer className="w-full max-w-5xl mx-auto border-t border-rpp-border-light pt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-rpp-muted">
         <span>Rashtriya Parivartan Party (Akhand Bharat)</span>
-        <span>Development Demonstration • Supabase Auth Disconnected</span>
+        <span>
+          {isLiveSupabase
+            ? "Administrative Console • Authorized Access Only"
+            : "Development Demonstration"}
+        </span>
       </footer>
     </div>
   );

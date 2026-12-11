@@ -106,3 +106,9 @@ body {
   }
 }
 
+/* Hide browser-native Edge/IE password reveal icon so only our app toggle renders */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+

@@ -14,7 +14,12 @@ export default function SettingsPage() {
   const { isLiveSupabase, settings, setSettings, saveSettingsDb } = useAdminData();
   const { showSuccess, showError } = useConfirmationModal();
 
+  const [prevSettings, setPrevSettings] = useState(settings);
   const [form, setForm] = useState(settings);
+  if (prevSettings !== settings) {
+    setPrevSettings(settings);
+    setForm(settings);
+  }
   const isDirty = JSON.stringify(form) !== JSON.stringify(settings);
 
   const saveSettings = async () => {

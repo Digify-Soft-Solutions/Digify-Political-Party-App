@@ -14,7 +14,25 @@ import {
   SiteSettingsState,
   TechnicalIssueItem,
 } from "@/types";
-import { INITIAL_SITE_SETTINGS } from "@/data/syntheticStore";
+
+export const EMPTY_SITE_SETTINGS: SiteSettingsState = {
+  partyNameHi: "",
+  partyNameEn: "",
+  mottoHi: "",
+  officialWebsite: "",
+  contactMobile: "",
+  officialEmail: "",
+  nationalHqEn: "",
+  centralOfficeEn: "",
+  registeredOfficeEn: "",
+  defaultLanguage: "en",
+  maintenanceMode: false,
+  privacyPolicyEn: "",
+  privacyPolicyHi: "",
+  termsHi: "",
+  termsEn: "",
+  updatedAt: "",
+};
 
 export interface ActiveAdminProfile {
   id: string;
@@ -248,7 +266,7 @@ export async function fetchAllAdminModules(
     createdAt: toDateOnly(r.created_at),
   }));
 
-  const settings: SiteSettingsState = { ...INITIAL_SITE_SETTINGS };
+  const settings: SiteSettingsState = { ...EMPTY_SITE_SETTINGS };
   for (const row of setRes.data ?? []) {
     const val = (row.value_json ?? {}) as Record<string, string>;
     if (row.key === "party_identity" || row.key === "dev_placeholder_identity") {
