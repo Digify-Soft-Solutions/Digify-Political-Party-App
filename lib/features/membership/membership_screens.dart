@@ -1,11 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/animations/gsap_animations.dart';
 import '../../core/config/brand_config.dart';
 import '../../core/data/demo_data.dart';
 import '../../core/data/party_content.dart';
+import '../../core/data/phase1_demo_models.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../shared/widgets/placement_banner_section.dart';
+import 'authorized_analytics_preview_screen.dart';
 
 /// Tab 3: My RPP — Join / OTP Preview OR Authenticated Member Dashboard Preview
 class MyRppTabScreen extends StatefulWidget {
@@ -104,6 +108,9 @@ class _MyRppTabScreenState extends State<MyRppTabScreen> {
                   ),
 
                   // Missed Call + OTP Card
+                  const PlacementBannerSection(
+                    placement: BannerPlacementKey.membershipPage,
+                  ),
                   GsapEntrance(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -404,6 +411,30 @@ class _MemberHubBodyState extends State<_MemberHubBody> {
                   gsapPageRoute(const PersonalMembershipRecordScreen()),
                 ),
               ),
+              if (!kReleaseMode) ...[
+                const Divider(),
+                ListTile(
+                  leading: const Icon(
+                    Icons.analytics_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    AppStrings.t(
+                      context,
+                      'संगठन सांख्यिकी (अधिकृत पूर्वावलोकन)',
+                      'Org Analytics (Authorized Preview)',
+                    ),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    gsapPageRoute(const AuthorizedAnalyticsPreviewScreen()),
+                  ),
+                ),
+              ],
               const Divider(),
               ListTile(
                 leading: const Icon(

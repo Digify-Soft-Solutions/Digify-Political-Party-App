@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { AlertTriangle, BookOpen, Edit3, FileText, Globe, Search, Upload, X } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
-import { EmptyState, StatusBadge } from "@/components/common/UiPrimitives";
+import { EmptyState, PageHeader, StatusBadge } from "@/components/common/UiPrimitives";
 import { CategorySelectDropdown } from "@/components/dropdowns/CategorySelectDropdown";
 import { ReviewBeforeSubmitModal } from "@/components/modals/WorkflowModals";
 import { AccessibleModalFrame } from "@/components/modals/CentralConfirmationModal";
@@ -105,9 +105,14 @@ export default function DocumentsPage() {
   };
 
   return (
-    <AdminShell title="Documents & Party Constitution" breadcrumb="Public Content / Docs & Constitution">
-      <div className="space-y-4">
-        <div className="border-b border-rpp-border flex items-center gap-6 overflow-x-auto">
+    <AdminShell title="Docs & Constitution" breadcrumb="Content Management / Docs & Constitution">
+      <div className="space-y-5">
+        <PageHeader
+          title="Docs & Constitution"
+          description="Manage official party documents and verify constitution source articles."
+          accent="slate_blue"
+        />
+        <div className="border-b border-[#E2E8F0] flex items-center gap-6 overflow-x-auto">
           <button
             type="button"
             onClick={() => setTab("documents")}

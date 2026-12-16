@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AdminDataProvider } from "@/contexts/AdminDataContext";
 import { ConfirmationModalProvider } from "@/contexts/ConfirmationModalContext";
+import { Phase1DemoProvider } from "@/contexts/Phase1DemoContext";
 import { ToastProvider } from "@/contexts/ToastContext";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 const jakarta = localFont({
   src: "../fonts/PlusJakartaSans-Variable.ttf",
@@ -34,12 +42,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${devanagari.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${devanagari.variable} ${inter.variable}`}>
       <body className="antialiased">
         <AdminDataProvider>
-          <ToastProvider>
-            <ConfirmationModalProvider>{children}</ConfirmationModalProvider>
-          </ToastProvider>
+          <Phase1DemoProvider>
+            <ToastProvider>
+              <ConfirmationModalProvider>{children}</ConfirmationModalProvider>
+            </ToastProvider>
+          </Phase1DemoProvider>
         </AdminDataProvider>
       </body>
     </html>

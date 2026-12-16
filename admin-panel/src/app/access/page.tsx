@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
-import { EmptyState, StatusBadge } from "@/components/common/UiPrimitives";
+import { EmptyState, PageHeader, StatusBadge } from "@/components/common/UiPrimitives";
 import { BaseDropdown } from "@/components/dropdowns/BaseDropdown";
 import { RoleSelectDropdown } from "@/components/dropdowns/RoleSelectDropdown";
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
@@ -285,14 +285,14 @@ export default function AccessPage() {
         prev.map((u) =>
           u.id === userId
             ? {
-                ...u,
-                ...(patch.fullName !== undefined ? { fullName: patch.fullName } : {}),
-                ...(patch.mobileNumber !== undefined
-                  ? { mobileNumber: patch.mobileNumber || undefined }
-                  : {}),
-                ...(patch.role !== undefined ? { role: patch.role } : {}),
-                ...(patch.isActive !== undefined ? { isActive: patch.isActive } : {}),
-              }
+              ...u,
+              ...(patch.fullName !== undefined ? { fullName: patch.fullName } : {}),
+              ...(patch.mobileNumber !== undefined
+                ? { mobileNumber: patch.mobileNumber || undefined }
+                : {}),
+              ...(patch.role !== undefined ? { role: patch.role } : {}),
+              ...(patch.isActive !== undefined ? { isActive: patch.isActive } : {}),
+            }
             : u
         )
       );
@@ -485,29 +485,27 @@ export default function AccessPage() {
 
   return (
     <AdminShell title="Users & Access" breadcrumb="Administration / Users & Access">
-      <div className="space-y-4">
-        {/* Header & Primary Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-rpp-border-light">
-          <div>
-            <h2 className="text-sm font-bold text-rpp-text">Administrator Accounts</h2>
-            <p className="text-xs text-rpp-muted">
-              Manage Super Admin, Content Editor, and Support Admin access for the console.
-            </p>
-          </div>
-          {isSuperAdmin && (
-            <button
-              type="button"
-              onClick={() => {
-                resetCreateForm();
-                setCreateOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-rpp-green hover:bg-rpp-green-dark text-xs font-bold text-white shadow-subtle transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              Create Administrator
-            </button>
-          )}
-        </div>
+      <div className="space-y-5">
+        <PageHeader
+          title="Users & Access"
+          description="Manage Super Admin, Content Editor, and Support Admin access for the console."
+          accent="teal"
+          actions={
+            isSuperAdmin ? (
+              <button
+                type="button"
+                onClick={() => {
+                  resetCreateForm();
+                  setCreateOpen(true);
+                }}
+                className="ent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
+              >
+                <Plus className="w-4 h-4" />
+                Create Administrator
+              </button>
+            ) : undefined
+          }
+        />
 
         {/* Search & Filter Toolbar */}
         <div className="flex flex-col md:flex-row md:items-center gap-2.5">

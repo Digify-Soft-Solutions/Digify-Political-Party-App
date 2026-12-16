@@ -5,8 +5,10 @@ import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common_widgets.dart';
 import '../account/account_screens.dart';
+import '../account/feedback_screens.dart';
 import '../documents/documents_screens.dart';
 import '../information/information_screens.dart';
+import '../information/leadership_offices_screens.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key, required this.onSelectTab});
@@ -172,9 +174,29 @@ class _AppDrawerState extends State<AppDrawer> {
                     },
                   ),
                   _DrawerTile(
+                    icon: Icons.business_outlined,
+                    label: AppStrings.t(
+                      context,
+                      'नेतृत्व एवं कार्यालय निर्देशिका',
+                      'Leadership & Offices Directory',
+                    ),
+                    onTap: () =>
+                        _openPage(const LeadershipAndOfficesDirectoryScreen()),
+                  ),
+                  _DrawerTile(
                     icon: Icons.support_agent_outlined,
                     label: AppStrings.t(context, 'संपर्क करें', 'Contact Us'),
                     onTap: () => _openPage(const ContactSupportScreen()),
+                  ),
+                  _DrawerTile(
+                    icon: Icons.rate_review_outlined,
+                    label: AppStrings.t(
+                      context,
+                      'प्रतिक्रिया एवं सुझाव',
+                      'Feedback & Suggestions',
+                    ),
+                    onTap: () =>
+                        _openPage(const FeedbackAndSuggestionsScreen()),
                   ),
                   _DrawerTile(
                     icon: Icons.settings_outlined,

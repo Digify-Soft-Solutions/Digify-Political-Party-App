@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/animations/gsap_animations.dart';
 import '../../core/config/brand_config.dart';
-import '../../core/data/demo_data.dart';
+import '../../core/data/supabase_repository.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common_widgets.dart';
+import 'feedback_screens.dart';
 import '../information/information_screens.dart';
 
 /// Tab 5: Account, Settings, Support & Share Hub
@@ -15,7 +16,7 @@ class AccountHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final m = DemoData.memberProfile;
+    final repo = RppSupabaseRepository.instance;
 
     final items = [
       (
@@ -84,45 +85,64 @@ class AccountHubScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           GsapEntrance(
-            child: InstitutionalCard(
-              onTap: () => Navigator.of(context).push(
-                gsapPageRoute(const ProfileScreen()),
-              ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 24,
-                    backgroundColor: AppColors.primarySoft,
-                    child: Text(
-                      'AS',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
+            child: ListenableBuilder(
+              listenable: repo,
+              builder: (context, _) {
+                final m = repo.myProfile;
+                final titleText = m != null
+                    ? m.fullName
+                    : (repo.isAuthenticated
+                        ? (repo.currentUser?.email ?? 'Authenticated User')
+                        : AppStrings.t(context, 'सदस्य साइन इन', 'Member Sign In'));
+                final subText = m != null
+                    ? '${m.membershipCode} • ${m.mobileNumber}'
+                    : (repo.isAuthenticated
+                        ? AppStrings.t(context, 'प्रोफ़ाइल देखें', 'View profile & receipts')
+                        : AppStrings.t(context, 'प्रोफ़ाइल व रसीदों के लिए साइन इन करें', 'Sign in for profile & receipts'));
+                final initials = titleText.trim().isNotEmpty
+                    ? titleText.trim()[0].toUpperCase()
+                    : 'R';
+                return InstitutionalCard(
+                  onTap: () => Navigator.of(context).push(
+                    gsapPageRoute(const ProfileScreen()),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppStrings.t(context, m.nameHi, m.nameEn),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundColor: AppColors.primarySoft,
+                        child: Text(
+                          initials,
                           style: const TextStyle(
-                            fontSize: 15.5,
                             fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
                           ),
                         ),
-                        Text(
-                          '${m.membershipId} • ${m.mobile}',
-                          style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              titleText,
+                              style: const TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              subText,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
                   ),
-                  const Icon(Icons.chevron_right_rounded),
-                ],
-              ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 12),
@@ -180,52 +200,180 @@ class AccountHubScreen extends StatelessWidget {
   }
 }
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
+  bool _busy = false;
+  String? _authErr;
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final m = DemoData.memberProfile;
+    final repo = RppSupabaseRepository.instance;
     return Scaffold(
       backgroundColor: AppColors.secondaryBackground,
       appBar: InstitutionalAppBar(
         title: AppStrings.t(context, 'प्रोफ़ाइल', 'Profile'),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: InstitutionalCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const EmblemLogo(size: 56),
-              const SizedBox(height: 10),
-              Text(
-                AppStrings.t(context, m.nameHi, m.nameEn),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              Text(
-                '${m.membershipId} • ${AppStrings.t(context, m.tierHi, m.tierEn)}',
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
+      body: ListenableBuilder(
+        listenable: repo,
+        builder: (context, _) {
+          if (!repo.isAuthenticated) {
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                InstitutionalCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const EmblemLogo(size: 52),
+                      const SizedBox(height: 12),
+                      Text(
+                        AppStrings.t(context, 'सदस्य साइन इन', 'Member Sign In'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(labelText: 'Email'),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _passCtrl,
+                        obscureText: true,
+                        decoration: const InputDecoration(labelText: 'Password'),
+                      ),
+                      if (_authErr != null) ...[
+                        const SizedBox(height: 8),
+                        Text(_authErr!, style: TextStyle(color: Colors.red.shade700, fontSize: 12)),
+                      ],
+                      const SizedBox(height: 14),
+                      ElevatedButton(
+                        onPressed: _busy
+                            ? null
+                            : () async {
+                                setState(() {
+                                  _busy = true;
+                                  _authErr = null;
+                                });
+                                final err = await repo.signIn(_emailCtrl.text, _passCtrl.text);
+                                if (mounted) {
+                                  setState(() {
+                                    _busy = false;
+                                    _authErr = err;
+                                  });
+                                }
+                              },
+                        child: Text(_busy ? 'Signing in...' : 'Sign In'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              const Divider(),
-              const SizedBox(height: 10),
-              Text('${m.mobile} • ${m.email}'),
-              const SizedBox(height: 6),
-              Text(
-                AppStrings.t(
-                  context,
-                  '${m.assemblyHi}, ${m.districtHi}',
-                  '${m.assemblyEn}, ${m.districtEn}',
+              ],
+            );
+          }
+
+          final m = repo.myProfile;
+          return RefreshIndicator(
+            onRefresh: () => repo.refreshMemberData(),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                InstitutionalCard(
+                  child: Column(
+                    children: [
+                      const EmblemLogo(size: 56),
+                      const SizedBox(height: 10),
+                      Text(
+                        m?.fullName ?? (repo.currentUser?.email ?? 'Member'),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      if (m != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          '${m.membershipCode} • ${m.membershipTier.toUpperCase()} (${m.status})',
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const Divider(height: 22),
+                        Text('${m.mobileNumber} • ${repo.currentUser?.email ?? ''}'),
+                      ] else ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          AppStrings.t(
+                            context,
+                            'कोई सदस्यता रिकॉर्ड लिंक नहीं है।',
+                            'No party membership record linked to this account yet.',
+                          ),
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      OutlinedButton(
+                        onPressed: () => repo.signOut(),
+                        child: Text(AppStrings.t(context, 'साइन आउट', 'Sign Out')),
+                      ),
+                    ],
+                  ),
                 ),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-        ),
+                if (repo.myReceipts.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    AppStrings.t(context, 'सत्यापित रसीदें', 'Fund Receipts'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  ...repo.myReceipts.map(
+                    (r) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: InstitutionalCard(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(r.receiptNumber, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                Text('${r.purpose} • ${r.collectedAt}', style: const TextStyle(fontSize: 12)),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '₹${r.amountInr.toStringAsFixed(0)}',
+                                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                                ),
+                                StatusBadge(label: r.paymentStatus.toUpperCase()),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -236,52 +384,69 @@ class NotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final repo = RppSupabaseRepository.instance;
+    final isHindi = AppStrings.t(context, 'hi', 'en') == 'hi';
     return Scaffold(
       backgroundColor: AppColors.secondaryBackground,
       appBar: InstitutionalAppBar(
         title: AppStrings.t(context, 'सूचनाएँ', 'Notifications'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: DemoData.notifications
-            .map(
-              (n) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: InstitutionalCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              n.title.resolve(context),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                              ),
+      body: ListenableBuilder(
+        listenable: repo,
+        builder: (context, _) {
+          return RefreshIndicator(
+            onRefresh: () => repo.refreshAnnouncements(),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: repo.announcements.isEmpty
+                  ? [
+                      InstitutionalCard(
+                        child: Text(
+                          AppStrings.t(
+                            context,
+                            'अभी कोई नई सूचना नहीं है।',
+                            'No announcements or notifications available.',
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ]
+                  : repo.announcements
+                      .map(
+                        (n) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: InstitutionalCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        isHindi ? n.titleHi : n.titleEn,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                    StatusBadge(label: isHindi ? n.tagHi : n.tagEn),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  isHindi ? n.summaryHi : n.summaryEn,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                              ],
                             ),
                           ),
-                          Text(
-                            n.time,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        n.body.resolve(context),
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-            .toList(),
+                        ),
+                      )
+                      .toList(),
+            ),
+          );
+        },
       ),
     );
   }
@@ -510,6 +675,53 @@ class ContactSupportScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          InstitutionalCard(
+            onTap: () => Navigator.of(context).push(
+              gsapPageRoute(const FeedbackAndSuggestionsScreen()),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.rate_review_outlined,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.t(
+                          context,
+                          'प्रतिक्रिया एवं सुझाव भेजें',
+                          'Feedback & Suggestions',
+                        ),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        AppStrings.t(
+                          context,
+                          'सुझाव भेजें और मेरी प्रतिक्रिया इतिहास देखें',
+                          'Submit feedback and view reply history',
+                        ),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
               ],
             ),
           ),

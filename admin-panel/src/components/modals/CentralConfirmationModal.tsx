@@ -13,6 +13,11 @@ export function useModalAccessibility(
   onClose: () => void
 ) {
   const prevFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -23,7 +28,7 @@ export function useModalAccessibility(
 
     const timer = setTimeout(() => {
       const focusables = containerRef.current?.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
       if (focusables && focusables.length > 0) {
         focusables[0].focus();
@@ -33,7 +38,7 @@ export function useModalAccessibility(
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === "Tab" && containerRef.current) {
@@ -65,7 +70,7 @@ export function useModalAccessibility(
       window.removeEventListener("keydown", onKeyDown);
       prevFocusRef.current?.focus();
     };
-  }, [isOpen, containerRef, onClose]);
+  }, [isOpen, containerRef]);
 }
 
 export function AccessibleModalFrame({

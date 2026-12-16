@@ -4,11 +4,14 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
+  DatabaseConnectionStatus,
   dbUploadPrivateDraft,
   EMPTY_SITE_SETTINGS,
   fetchActiveAdminProfile,
   fetchAllAdminModules,
+  fetchPhase2OrgUnits,
 } from "@/lib/supabase/dataService";
+import type { OrgUnitNode } from "@/types/phase1Demo";
 import {
   AdminRole,
   AdminUser,
@@ -54,6 +57,9 @@ interface AdminDataContextValue {
   authHydrated: boolean;
   dataLoading: boolean;
   dataError: string | null;
+  dbStatus: DatabaseConnectionStatus;
+  phase2SetupPending: boolean;
+  liveOrgUnits: OrgUnitNode[];
   refreshData: () => Promise<void>;
   loginWithPassword: (
     email: string,
@@ -98,6 +104,8 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
   const [authHydrated, setAuthHydrated] = useState(false);
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
+  const [phase2SetupPending, setPhase2SetupPending] = useState(false);
+  const [liveOrgUnits, setLiveOrgUnits] = useState<OrgUnitNode[]>([]);
 
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(
     isLiveSupabase ? [] : INITIAL_ANNOUNCEMENTS
@@ -130,7 +138,10 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
     setDataError(null);
     try {
       const supabase = createSupabaseBrowserClient();
-      const loaded = await fetchAllAdminModules(supabase);
+      const [loaded, orgRes] = await Promise.all([
+        fetchAllAdminModules(supabase),
+        fetchPhase2OrgUnits(supabase),
+      ]);
       setAnnouncements(loaded.announcements);
       setBanners(loaded.banners);
       setDocuments(loaded.documents);
@@ -139,8 +150,12 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       setIssues(loaded.issues);
       setAdminUsers(loaded.adminUsers);
       setSettings(loaded.settings);
+      setLiveOrgUnits(orgRes.orgUnits);
+      setPhase2SetupPending(orgRes.setupPending);
       if (loaded.errors.length > 0) {
         setDataError(`Database query issue: ${loaded.errors[0]}`);
+      } else if (orgRes.error) {
+        setDataError(`Database query issue: ${orgRes.error}`);
       }
     } catch (err) {
       setDataError(err instanceof Error ? err.message : "Failed to load database records.");
@@ -478,6 +493,16 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
     return null;
   };
 
+  const dbStatus: DatabaseConnectionStatus = !isLiveSupabase
+    ? "unavailable"
+    : dataLoading
+      ? "connecting"
+      : dataError
+        ? "unavailable"
+        : phase2SetupPending
+          ? "setup_pending"
+          : "connected";
+
   return (
     <AdminDataContext.Provider
       value={{
@@ -486,6 +511,9 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
         authHydrated,
         dataLoading,
         dataError,
+        dbStatus,
+        phase2SetupPending,
+        liveOrgUnits,
         refreshData,
         loginWithPassword,
         loginDemo,

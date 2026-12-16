@@ -1,123 +1,193 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/animations/gsap_animations.dart';
-import '../../core/data/demo_data.dart';
 import '../../core/data/party_content.dart';
+import '../../core/data/phase1_demo_models.dart';
+import '../../core/data/supabase_repository.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../shared/widgets/placement_banner_section.dart';
 
 class DocumentsCentreScreen extends StatelessWidget {
   const DocumentsCentreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final repo = RppSupabaseRepository.instance;
+    final isHindi = AppStrings.t(context, 'hi', 'en') == 'hi';
     return Scaffold(
       backgroundColor: AppColors.secondaryBackground,
       appBar: InstitutionalAppBar(
         title: AppStrings.t(context, 'दस्तावेज़ केंद्र', 'Documents Centre'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          InstitutionalCard(
-            borderColor: AppColors.primary.withValues(alpha: 0.45),
-            onTap: () => Navigator.of(context).push(
-              gsapPageRoute(const PartyConstitutionScreen()),
-            ),
-            child: Row(
+      body: ListenableBuilder(
+        listenable: repo,
+        builder: (context, _) {
+          return RefreshIndicator(
+            onRefresh: () => Future.wait([
+              repo.refreshDocuments(),
+              repo.refreshAnnouncements(),
+            ]),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
               children: [
-                const Icon(
-                  Icons.gavel_outlined,
-                  color: AppColors.primary,
-                  size: 28,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                InstitutionalCard(
+                  borderColor: AppColors.primary.withValues(alpha: 0.45),
+                  onTap: () => Navigator.of(context).push(
+                    gsapPageRoute(const PartyConstitutionScreen()),
+                  ),
+                  child: Row(
                     children: [
-                      StatusBadge(
-                        label: PartyContent.constitutionStatus.resolve(context),
+                      const Icon(
+                        Icons.gavel_outlined,
+                        color: AppColors.primary,
+                        size: 28,
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        AppStrings.t(
-                          context,
-                          'पार्टी संविधान (14 अध्याय • 31 अनुच्छेद)',
-                          'Party Constitution (14 Chapters • 31 Articles)',
-                        ),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            StatusBadge(
+                              label: PartyContent.constitutionStatus.resolve(context),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              AppStrings.t(
+                                context,
+                                'पार्टी संविधान (14 अध्याय • 31 अनुच्छेद)',
+                                'Party Constitution (14 Chapters • 31 Articles)',
+                              ),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              AppStrings.t(
+                                context,
+                                'अध्यायवार एवं अनुच्छेदवार पठन व खोज',
+                                'Chapter-wise & article-wise reading and search',
+                              ),
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        AppStrings.t(
-                          context,
-                          'अध्यायवार एवं अनुच्छेदवार पठन व खोज',
-                          'Chapter-wise & article-wise reading and search',
-                        ),
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
+                      const Icon(Icons.chevron_right_rounded),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          InstitutionalCard(
-            onTap: () => Navigator.of(context).push(
-              gsapPageRoute(const AnnouncementsScreen()),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.campaign_outlined, color: AppColors.accent),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    AppStrings.t(
-                      context,
-                      'आधिकारिक घोषणाएँ एवं परिपत्र',
-                      'Official Announcements & Circulars',
-                    ),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                    ),
+                const SizedBox(height: 12),
+                InstitutionalCard(
+                  onTap: () => Navigator.of(context).push(
+                    gsapPageRoute(const AnnouncementsScreen()),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.campaign_outlined, color: AppColors.accent),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          AppStrings.t(
+                            context,
+                            'आधिकारिक घोषणाएँ एवं परिपत्र',
+                            'Official Announcements & Circulars',
+                          ),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (DemoData.documents.isEmpty)
-            InstitutionalCard(
-              backgroundColor: AppColors.background,
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.folder_open_outlined,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      AppStrings.t(
-                        context,
-                        'अतिरिक्त आधिकारिक PDF दस्तावेज़ मालिक द्वारा पुष्टि के बाद उपलब्ध होंगे।',
-                        'Additional official PDF documents will appear here once confirmed by the organization.',
+                const SizedBox(height: 16),
+                if (repo.publicLoading && repo.documents.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator(color: AppColors.primary),
+                    ),
+                  )
+                else if (repo.documents.isEmpty)
+                  InstitutionalCard(
+                    backgroundColor: AppColors.background,
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.folder_open_outlined,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            AppStrings.t(
+                              context,
+                              'अतिरिक्त आधिकारिक PDF दस्तावेज़ संगठन द्वारा प्रकाशित होने के बाद उपलब्ध होंगे।',
+                              'Additional official PDF documents will appear here once published by the organization.',
+                            ),
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ...repo.documents.map(
+                    (doc) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: InstitutionalCard(
+                        onTap: doc.publicUrl.isEmpty
+                            ? null
+                            : () => launchUrl(
+                                  Uri.parse(doc.publicUrl),
+                                  mode: LaunchMode.externalApplication,
+                                ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.picture_as_pdf_outlined,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    isHindi ? doc.titleHi : doc.titleEn,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${doc.category.toUpperCase()} • ${doc.updatedAt}',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (doc.publicUrl.isNotEmpty)
+                              const Icon(Icons.open_in_new_rounded, size: 18),
+                          ],
+                        ),
                       ),
-                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -128,6 +198,8 @@ class AnnouncementsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final repo = RppSupabaseRepository.instance;
+    final isHindi = AppStrings.t(context, 'hi', 'en') == 'hi';
     return Scaffold(
       backgroundColor: AppColors.secondaryBackground,
       appBar: InstitutionalAppBar(
@@ -137,50 +209,111 @@ class AnnouncementsScreen extends StatelessWidget {
           'Official Announcements',
         ),
       ),
-      body: DemoData.announcements.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: InstitutionalCard(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.campaign_outlined,
-                        size: 42,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        AppStrings.t(
-                          context,
-                          'अभी कोई आधिकारिक घोषणा उपलब्ध नहीं है।',
-                          'No official announcements available.',
-                        ),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-          : ListView(
+      body: ListenableBuilder(
+        listenable: repo,
+        builder: (context, _) {
+          return RefreshIndicator(
+            onRefresh: () => repo.refreshAnnouncements(),
+            child: ListView(
               padding: const EdgeInsets.all(16),
-              children: DemoData.announcements
-                  .map(
+              children: [
+                const PlacementBannerSection(
+                  placement: BannerPlacementKey.announcementsPage,
+                  padding: EdgeInsets.only(bottom: 12),
+                ),
+                if (repo.announcementsError != null)
+                  InstitutionalCard(
+                    child: Column(
+                      children: [
+                        Text(
+                          repo.announcementsError!,
+                          style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        ElevatedButton(
+                          onPressed: () => repo.refreshAnnouncements(),
+                          child: Text(AppStrings.t(context, 'पुनः प्रयास करें', 'Retry')),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (repo.announcementsLoading && repo.announcements.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator(color: AppColors.primary),
+                    ),
+                  )
+                else if (repo.announcements.isEmpty)
+                  InstitutionalCard(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.campaign_outlined,
+                          size: 42,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          AppStrings.t(
+                            context,
+                            'अभी कोई आधिकारिक घोषणा उपलब्ध नहीं है।',
+                            'No official announcements available.',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ...repo.announcements.map(
                     (a) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: InstitutionalCard(
-                        child: Text(a.title.resolve(context)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                StatusBadge(label: isHindi ? a.tagHi : a.tagEn),
+                                Text(
+                                  a.publishedAt,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              isHindi ? a.titleHi : a.titleEn,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              isHindi ? a.summaryHi : a.summaryEn,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  )
-                  .toList(),
+                  ),
+              ],
             ),
+          );
+        },
+      ),
     );
   }
 }

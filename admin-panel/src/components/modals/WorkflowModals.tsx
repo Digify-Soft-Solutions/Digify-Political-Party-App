@@ -139,7 +139,7 @@ export function DeleteConfirmationModal({
   open,
   title,
   entityName,
-  consequence = "This action will remove the selected demonstration record.",
+  consequence = "This action will permanently remove the selected record.",
   requireTypedDelete = true,
   onCancel,
   onConfirm,

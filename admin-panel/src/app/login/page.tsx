@@ -88,7 +88,7 @@ export default function LoginPage() {
       return;
     }
     if (!isLiveSupabase && !isDemoAuthAllowed()) {
-      setError("Demonstration sign-in is disabled in this environment.");
+      setError("Administrator sign-in requires live Supabase configuration.");
       return;
     }
     if (isProdMissingTurnstile) {

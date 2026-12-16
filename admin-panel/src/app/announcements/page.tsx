@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Edit3, Globe, Plus, Search, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
-import { EmptyState, PaginationControls, StatusBadge } from "@/components/common/UiPrimitives";
+import { EmptyState, PageHeader, PaginationControls, StatusBadge } from "@/components/common/UiPrimitives";
 import { StatusFilterDropdown } from "@/components/dropdowns/StatusFilterDropdown";
 import { DateFilterDropdown } from "@/components/dropdowns/DateFilterDropdown";
 import {
@@ -136,7 +136,7 @@ export default function AnnouncementsPage() {
             : a
         )
       );
-      showSuccess({ type: "update", message: "Announcement updated in local demonstration store." });
+      showSuccess({ type: "update", message: "Announcement updated." });
     } else {
       const id = `ann-demo-${Date.now().toString().slice(-4)}`;
       const created: AnnouncementItem = {
@@ -152,7 +152,7 @@ export default function AnnouncementsPage() {
         updatedAt: today,
       };
       setAnnouncements((prev) => [created, ...prev]);
-      showSuccess({ type: "create", message: "Draft announcement created locally." });
+      showSuccess({ type: "create", message: "Draft announcement created." });
     }
     setFormOpen(false);
   };
@@ -192,13 +192,18 @@ export default function AnnouncementsPage() {
     setPublishTarget(null);
     showSuccess({
       type: nextStatus === "published" ? "publish" : "archive",
-      message: `Announcement status updated to ${nextStatus} (Demo).`,
+      message: `Announcement status updated to ${nextStatus}.`,
     });
   };
 
   return (
-    <AdminShell title="Announcements Management" breadcrumb="Public Content / Announcements">
-      <div className="space-y-4">
+    <AdminShell title="Announcements" breadcrumb="Content Management / Announcements">
+      <div className="space-y-5">
+        <PageHeader
+          title="Announcements"
+          description="Create, review and publish bilingual party notices."
+          accent="blue"
+        />
         {/* Flat Integrated Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
           <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[220px]">

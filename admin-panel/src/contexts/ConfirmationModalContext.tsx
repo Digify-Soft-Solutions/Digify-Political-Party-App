@@ -47,7 +47,7 @@ export function ConfirmationModalProvider({ children }: { children: React.ReactN
   }>({
     type: "default",
     title: "Action Confirmed",
-    message: "Demonstration update completed.",
+    message: "Update completed.",
     duration: 2800,
   });
 
@@ -82,7 +82,7 @@ export function ConfirmationModalProvider({ children }: { children: React.ReactN
     setModalData({
       type: opType,
       title: opts.title || defaultTitles[opType],
-      message: opts.message || "Your demonstration update has been saved locally.",
+      message: opts.message || "Your changes have been saved.",
       description: opts.description,
       duration,
       onDismiss: opts.onDismiss,

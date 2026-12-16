@@ -8,14 +8,14 @@ const PROTECTED_PREFIXES = [
   "/media",
   "/documents",
   "/leadership",
-  "/issues",
+  "/feedback",
   "/access",
   "/settings",
 ];
 
 /**
  * Next.js 16 Proxy for refreshing Supabase Auth cookies and enforcing
- * server-side route protection when Supabase is configured.
+ * server-side route protection & active administrator verification.
  */
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured()) {
@@ -51,6 +51,22 @@ export async function proxy(request: NextRequest) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (user && isProtected) {
+    const { data: adminProfile } = await supabase
+      .from("admin_users")
+      .select("is_active")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!adminProfile || !adminProfile.is_active) {
+      await supabase.auth.signOut();
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("reason", "inactive");
+      return NextResponse.redirect(loginUrl);
+    }
   }
 
   if (user && pathname === "/login") {

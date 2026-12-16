@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/animations/gsap_animations.dart';
 import '../../core/config/brand_config.dart';
 import '../../core/data/demo_data.dart';
+import '../../core/data/phase1_demo_models.dart';
+import '../../core/data/supabase_repository.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../shared/widgets/placement_banner_section.dart';
 import '../documents/documents_screens.dart';
 import '../information/information_screens.dart';
 import '../membership/membership_screens.dart';
@@ -30,7 +33,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   Timer? _heroTimer;
   int _heroIndex = 0;
   int _spotlightIndex = 0;
-  bool _loadingDemo = false;
+  final bool _loadingDemo = false;
 
   @override
   void initState() {
@@ -39,8 +42,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       if (!mounted || !_heroCtrl.hasClients || shouldReduceMotion(context)) {
         return;
       }
-      if (DemoData.heroBanners.length <= 1) return;
-      final next = (_heroIndex + 1) % DemoData.heroBanners.length;
+      final count = _topCarouselBanners().length;
+      if (count <= 1) return;
+      final next = (_heroIndex + 1) % count;
       _heroCtrl.animateToPage(
         next,
         duration: const Duration(milliseconds: 500),
@@ -49,19 +53,18 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     });
   }
 
+  List<LiveBanner> _topCarouselBanners() {
+    return RppSupabaseRepository.instance.banners
+        .where((b) => b.placement == 'home_top_carousel' || b.placement.isEmpty)
+        .toList();
+  }
+
   @override
   void dispose() {
     _heroTimer?.cancel();
     _heroCtrl.dispose();
     _spotlightCtrl.dispose();
     super.dispose();
-  }
-
-  void _triggerSkeletonDemo() {
-    setState(() => _loadingDemo = true);
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (mounted) setState(() => _loadingDemo = false);
-    });
   }
 
   @override
@@ -111,10 +114,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       ),
       body: RefreshIndicator(
         color: AppColors.primary,
-        onRefresh: () async {
-          _triggerSkeletonDemo();
-          await Future.delayed(const Duration(milliseconds: 800));
-        },
+        onRefresh: () =>
+            RppSupabaseRepository.instance.ensureHomeLoaded(force: true),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: _loadingDemo
@@ -122,171 +123,178 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // 1. Hero Banner Carousel
+                    // 1. Hero Banner Carousel (Live Supabase hero_banners)
                     GsapEntrance(
-                      child: Container(
-                        color: AppColors.primary,
-                        padding: const EdgeInsets.only(bottom: 22),
-                        child: Column(
-                          children: [
-                            SizedBox(
-                              height: 294,
-                              child: PageView.builder(
-                                controller: _heroCtrl,
-                                itemCount: DemoData.heroBanners.length,
-                                onPageChanged: (i) =>
-                                    setState(() => _heroIndex = i),
-                                itemBuilder: (context, i) {
-                                  final slide = DemoData.heroBanners[i];
-                                  return Container(
-                                    margin: const EdgeInsets.fromLTRB(
-                                      14,
-                                      12,
-                                      14,
-                                      8,
+                      child: ListenableBuilder(
+                        listenable: RppSupabaseRepository.instance,
+                        builder: (context, _) {
+                          final liveSlides = _topCarouselBanners();
+                          final isHindi = AppStrings.t(context, 'hi', 'en') == 'hi';
+                          if (liveSlides.isEmpty) {
+                            return Container(
+                              color: AppColors.primary,
+                              padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),
+                              child: Column(
+                                children: [
+                                  const EmblemLogo(size: 72),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    AppStrings.t(
+                                      context,
+                                      'राष्ट्रीय परिवर्तन पार्टी (अखंड भारत)',
+                                      'Rashtriya Parivartan Party (Akhand Bharat)',
                                     ),
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF09240F),
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadius.lg,
-                                      ),
-                                      border: Border.all(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.18,
-                                        ),
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black
-                                              .withValues(alpha: 0.22),
-                                          blurRadius: 14,
-                                          offset: const Offset(0, 6),
-                                        ),
-                                      ],
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        // Unobstructed full-view banner artwork
-                                        SizedBox(
-                                          height: 176,
-                                          child: slide.imageAsset != null
-                                              ? Image.asset(
-                                                  slide.imageAsset!,
-                                                  fit: BoxFit.cover,
-                                                  width: double.infinity,
-                                                )
-                                              : const Center(
-                                                  child: EmblemLogo(size: 72),
-                                                ),
-                                        ),
-                                        // Clean text caption strip below the banner
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                              14,
-                                              10,
-                                              14,
-                                              10,
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Container(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 2.5,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color: AppColors.accent,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      4,
-                                                    ),
-                                                  ),
-                                                  child: Text(
-                                                    slide.tag.resolve(context),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: const TextStyle(
-                                                      fontSize: 9.5,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                      color: Colors.white,
-                                                      letterSpacing: 0.4,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 6),
-                                                Text(
-                                                  slide.title
-                                                      .resolve(context)
-                                                      .replaceAll('\n', ' '),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontSize: 15,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: Colors.white,
-                                                    height: 1.2,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 3),
-                                                Text(
-                                                  slide.subtitle
-                                                      .resolve(context),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontSize: 11.5,
-                                                    color: Colors.white70,
-                                                    height: 1.25,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    AppStrings.t(
+                                      context,
+                                      'आधिकारिक बैनर प्रकाशित होने पर यहाँ दिखाई देंगे।',
+                                      'Published official banners will appear here.',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.white70,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                          return Container(
+                            color: AppColors.primary,
+                            padding: const EdgeInsets.only(bottom: 22),
+                            child: Column(
+                              children: [
+                                SizedBox(
+                                  height: 294,
+                                  child: PageView.builder(
+                                    controller: _heroCtrl,
+                                    itemCount: liveSlides.length,
+                                    onPageChanged: (i) =>
+                                        setState(() => _heroIndex = i),
+                                    itemBuilder: (context, i) {
+                                      final slide = liveSlides[i];
+                                      return Container(
+                                        margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                                        clipBehavior: Clip.antiAlias,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF09240F),
+                                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                                          border: Border.all(
+                                            color: Colors.white.withValues(alpha: 0.18),
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: List.generate(
-                                  DemoData.heroBanners.length,
-                                  (i) => AnimatedContainer(
-                                    duration: const Duration(milliseconds: 220),
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 3,
-                                    ),
-                                    width: i == _heroIndex ? 20 : 7,
-                                    height: 7,
-                                    decoration: BoxDecoration(
-                                      color: i == _heroIndex
-                                          ? Colors.white
-                                          : Colors.white54,
-                                      borderRadius: BorderRadius.circular(4),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                                          children: [
+                                            SizedBox(
+                                              height: 176,
+                                              child: slide.imageUrl.isNotEmpty
+                                                  ? Image.network(
+                                                      slide.imageUrl,
+                                                      fit: BoxFit.cover,
+                                                      width: double.infinity,
+                                                      errorBuilder: (_, _, _) => const Center(
+                                                        child: EmblemLogo(size: 72),
+                                                      ),
+                                                    )
+                                                  : const Center(
+                                                      child: EmblemLogo(size: 72),
+                                                    ),
+                                            ),
+                                            Expanded(
+                                              child: Padding(
+                                                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Container(
+                                                      padding: const EdgeInsets.symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 2.5,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        color: AppColors.accent,
+                                                        borderRadius: BorderRadius.circular(4),
+                                                      ),
+                                                      child: Text(
+                                                        isHindi ? slide.tagHi : slide.tagEn,
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow.ellipsis,
+                                                        style: const TextStyle(
+                                                          fontSize: 9.5,
+                                                          fontWeight: FontWeight.w700,
+                                                          color: Colors.white,
+                                                          letterSpacing: 0.4,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 6),
+                                                    Text(
+                                                      (isHindi ? slide.titleHi : slide.titleEn)
+                                                          .replaceAll('\n', ' '),
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontSize: 15,
+                                                        fontWeight: FontWeight.w800,
+                                                        color: Colors.white,
+                                                        height: 1.2,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 3),
+                                                    Text(
+                                                      isHindi ? slide.subtitleHi : slide.subtitleEn,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontSize: 11.5,
+                                                        color: Colors.white70,
+                                                        height: 1.25,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: List.generate(
+                                      liveSlides.length,
+                                      (i) => AnimatedContainer(
+                                        duration: const Duration(milliseconds: 220),
+                                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                                        width: i == _heroIndex ? 20 : 7,
+                                        height: 7,
+                                        decoration: BoxDecoration(
+                                          color: i == _heroIndex ? Colors.white : Colors.white54,
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
                     ),
 
@@ -685,6 +693,12 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     ),
                     const SizedBox(height: 10),
 
+                    // Placement Banner: Home Middle Section
+                    const PlacementBannerSection(
+                      placement: BannerPlacementKey.homeMiddleSection,
+                    ),
+                    const SizedBox(height: 10),
+
                     // 4. Official Announcements & Institutional Information
                     GsapEntrance(
                       delay: const Duration(milliseconds: 190),
@@ -710,32 +724,178 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            InstitutionalCard(
-                              backgroundColor: AppColors.secondaryBackground,
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.campaign_outlined,
-                                    color: AppColors.textSecondary,
-                                    size: 22,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      AppStrings.t(
-                                        context,
-                                        'अभी कोई आधिकारिक घोषणा उपलब्ध नहीं है।',
-                                        'No official announcements available.',
-                                      ),
-                                      style: const TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.textSecondary,
+                            ListenableBuilder(
+                              listenable: RppSupabaseRepository.instance,
+                              builder: (context, _) {
+                                final repo = RppSupabaseRepository.instance;
+                                final isHindi =
+                                    AppStrings.t(context, 'hi', 'en') == 'hi';
+                                if (repo.announcementsLoading &&
+                                    repo.announcements.isEmpty) {
+                                  return const InstitutionalCard(
+                                    backgroundColor:
+                                        AppColors.secondaryBackground,
+                                    child: Center(
+                                      child: Padding(
+                                        padding: EdgeInsets.all(12),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: AppColors.primary,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
+                                  );
+                                }
+                                if (repo.announcementsError != null &&
+                                    repo.announcements.isEmpty) {
+                                  return InstitutionalCard(
+                                    backgroundColor:
+                                        AppColors.secondaryBackground,
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.cloud_off_rounded,
+                                          color: Colors.red.shade700,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            AppStrings.t(
+                                              context,
+                                              'घोषणाएँ लोड नहीं हो सकीं। पुनः प्रयास करें।',
+                                              'Could not load announcements. Please retry.',
+                                            ),
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              color: Colors.red.shade700,
+                                            ),
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: () =>
+                                              repo.refreshAnnouncements(),
+                                          child: Text(
+                                            AppStrings.t(
+                                              context,
+                                              'पुनः प्रयास',
+                                              'Retry',
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                                if (repo.announcements.isEmpty) {
+                                  return InstitutionalCard(
+                                    backgroundColor:
+                                        AppColors.secondaryBackground,
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.campaign_outlined,
+                                          color: AppColors.textSecondary,
+                                          size: 22,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Text(
+                                            AppStrings.t(
+                                              context,
+                                              'अभी कोई आधिकारिक घोषणा उपलब्ध नहीं है।',
+                                              'No official announcements available.',
+                                            ),
+                                            style: const TextStyle(
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                                final preview =
+                                    repo.announcements.take(3).toList();
+                                return Column(
+                                  children: preview
+                                      .map(
+                                        (a) => Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 10),
+                                          child: InstitutionalCard(
+                                            backgroundColor:
+                                                AppColors.secondaryBackground,
+                                            onTap: () =>
+                                                Navigator.of(context).push(
+                                              gsapPageRoute(
+                                                  const AnnouncementsScreen()),
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    StatusBadge(
+                                                      label: isHindi
+                                                          ? a.tagHi
+                                                          : a.tagEn,
+                                                    ),
+                                                    if (a.publishedAt
+                                                        .isNotEmpty)
+                                                      Text(
+                                                        a.publishedAt,
+                                                        style: const TextStyle(
+                                                          fontSize: 11,
+                                                          color: AppColors
+                                                              .textSecondary,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 6),
+                                                Text(
+                                                  isHindi
+                                                      ? a.titleHi
+                                                      : a.titleEn,
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                if ((isHindi
+                                                        ? a.summaryHi
+                                                        : a.summaryEn)
+                                                    .isNotEmpty) ...[
+                                                  const SizedBox(height: 3),
+                                                  Text(
+                                                    isHindi
+                                                        ? a.summaryHi
+                                                        : a.summaryEn,
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      fontSize: 12.5,
+                                                      color: AppColors
+                                                          .textSecondary,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                );
+                              },
                             ),
                             const SizedBox(height: 16),
                             SectionHeader(

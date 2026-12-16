@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  verifySameOrigin,
+} from "@/lib/security/rateLimit";
+import {
   AdminConfigError,
   createSupabaseAdminClient,
   requireActiveSuperAdmin,
@@ -12,6 +18,12 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const csrfError = verifySameOrigin(req);
+    if (csrfError) return csrfError;
+
+    const rl = checkRateLimit(`admin-reset-pw:${getClientIp(req)}`, 5, 60_000);
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
+
     const authCheck = await requireActiveSuperAdmin();
     if (!authCheck.ok) {
       return NextResponse.json({ error: authCheck.error }, { status: authCheck.status });

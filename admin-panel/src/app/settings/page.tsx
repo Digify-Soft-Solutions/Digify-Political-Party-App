@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, KeyRound, Save } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
+import { PageHeader } from "@/components/common/UiPrimitives";
 import { BaseDropdown } from "@/components/dropdowns/BaseDropdown";
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import { UnsavedChangesModal, useUnsavedGuard } from "@/components/modals/WorkflowModals";
@@ -147,7 +148,13 @@ export default function SettingsPage() {
       breadcrumb="Administration / Settings & Privacy"
       onGuardedNavigate={(href) => guardAction(() => router.push(href))}
     >
-      <div className="max-w-4xl bg-white rounded border border-rpp-border divide-y divide-rpp-border-light">
+      <div className="space-y-5">
+        <PageHeader
+          title="Settings & Privacy"
+          description="Configure official contact details, privacy policy and administrator security."
+          accent="slate"
+        />
+        <div className="max-w-4xl ent-card divide-y divide-[#E2E8F0]">
         <div className="p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rpp-border-light pb-3">
             <div>
@@ -325,6 +332,7 @@ export default function SettingsPage() {
             </button>
           </div>
         </form>
+      </div>
       </div>
 
       <UnsavedChangesModal {...modalProps} />

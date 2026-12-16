@@ -1,9 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  verifySameOrigin,
+} from "@/lib/security/rateLimit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { validateStrongPassword, verifyPasswordReauth } from "@/lib/supabase/admin";
 
 export async function POST(req: NextRequest) {
   try {
+    const csrfError = verifySameOrigin(req);
+    if (csrfError) return csrfError;
+
+    const rl = checkRateLimit(`change-pw:${getClientIp(req)}`, 5, 60_000);
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
+
     const supabase = await createSupabaseServerClient();
     const {
       data: { user },
