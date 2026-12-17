@@ -1,0 +1,153 @@
+name: Build Android Release AAB
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-aab:
+    name: Build Signed Production AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Set up Flutter (stable 3.50.1)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Read app version metadata
+        id: meta
+        shell: bash
+        run: |
+          VERSION_LINE=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}')
+          VERSION_NAME="${VERSION_LINE%%+*}"
+          BUILD_NUMBER="${VERSION_LINE##*+}"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "Detected version: ${VERSION_NAME}+${BUILD_NUMBER}"
+
+      - name: Validate required secrets and configuration
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          MISSING=0
+          for VAR in SUPABASE_URL SUPABASE_PUBLISHABLE_KEY ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!VAR}" ]; then
+              echo "::error::Missing required GitHub secret: ${VAR}"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -ne 0 ]; then
+            echo "Aborting production build due to missing required secrets."
+            exit 1
+          fi
+          if [[ "$SUPABASE_PUBLISHABLE_KEY" == *"service_role"* ]] || [[ "$SUPABASE_PUBLISHABLE_KEY" == sb_secret_* ]]; then
+            echo "::error::SUPABASE_PUBLISHABLE_KEY must not be a service-role or secret key."
+            exit 1
+          fi
+          echo "All required secrets are present and validated."
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Run Flutter static analysis
+        run: flutter analyze
+
+      - name: Run automated tests
+        run: flutter test
+
+      - name: Restore Android upload keystore and signing config
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > android/app/upload-keystore.jks
+          if [ ! -s android/app/upload-keystore.jks ]; then
+            echo "::error::Decoded upload keystore is empty."
+            exit 1
+          fi
+          {
+            echo "storePassword=${ANDROID_KEYSTORE_PASSWORD}"
+            echo "keyPassword=${ANDROID_KEY_PASSWORD}"
+            echo "keyAlias=${ANDROID_KEY_ALIAS}"
+            echo "storeFile=app/upload-keystore.jks"
+          } > android/key.properties
+          chmod 600 android/app/upload-keystore.jks android/key.properties
+
+      - name: Build signed production Android App Bundle (.aab)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          flutter build appbundle --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+
+      - name: Validate AAB, verify signing certificate, and generate SHA-256
+        shell: bash
+        run: |
+          AAB_PATH="build/app/outputs/bundle/release/app-release.aab"
+          if [ ! -s "$AAB_PATH" ]; then
+            echo "::error::Expected AAB not found at $AAB_PATH"
+            exit 1
+          fi
+          ls -lh "$AAB_PATH"
+
+          VERIFY_OUT=$(jarsigner -verify -verbose -certs "$AAB_PATH" 2>&1)
+          echo "$VERIFY_OUT" | tail -n 15
+          if ! echo "$VERIFY_OUT" | grep -q "jar verified"; then
+            echo "::error::AAB signature verification failed."
+            exit 1
+          fi
+          if echo "$VERIFY_OUT" | grep -qi "CN=Android Debug"; then
+            echo "::error::AAB is signed with Android Debug certificate!"
+            exit 1
+          fi
+
+          sha256sum "$AAB_PATH" > "${AAB_PATH}.sha256"
+          cat "${AAB_PATH}.sha256"
+
+      - name: Upload signed AAB and SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpp-akhand-bharat-v${{ steps.meta.outputs.version_name }}+${{ steps.meta.outputs.build_number }}-aab
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/bundle/release/app-release.aab.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Clean up temporary signing files
+        if: always()
+        shell: bash
+        run: |
+          rm -f android/app/upload-keystore.jks android/key.properties
+
