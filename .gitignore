@@ -51,3 +51,9 @@ app.*.map.json
 .env
 .env.local
 .env.*.local
+
+# Android Release Signing (never commit keystores or key.properties)
+android/key.properties
+*.jks
+*.keystore
+*.p12
